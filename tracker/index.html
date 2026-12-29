@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packaging Waste Segregation &amp; Cost-Savings Tracker | Food Manufacturing Sustainability</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Packaging Waste Segregation &amp; Cost-Savings Tracker</h1>
+        <p>Chilled Ready-to-Eat Meal Lines &amp; Ambient Product Lines (Sauces, Chutneys &amp; Marinades) &middot; SOP-ENV-014</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill pill-benchmark"><span class="pill-dot"></span> UK Benchmark Model (Editable)</span>
+        <button class="btn btn-ghost" id="btn-export-summary" type="button">Export Summary CSV</button>
+        <button class="btn btn-ghost" id="btn-print" type="button">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrap" aria-label="Primary sections">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="dashboard" type="button">Executive Dashboard</button>
+      <button class="tab-btn" data-tab="calculator" type="button">UK Benchmark &amp; ROI Calculator</button>
+      <button class="tab-btn" data-tab="audit" type="button">Weekly Contamination Audit</button>
+      <button class="tab-btn" data-tab="sop" type="button">End-of-Line Sorting &amp; SOP Guide</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: EXECUTIVE DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="notice-banner">
+        <div>
+          <strong>Live Model Connected:</strong> Operational outcome (~18% general waste packaging reduction within 2 months) is paired with editable UK food-manufacturing benchmark costs &amp; tonnages.
+        </div>
+        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Edit Site Numbers &rarr;</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">General Waste Reduction</div>
+          <div class="kpi-value positive num" id="kpi-gw-reduction">-18.0%</div>
+          <div class="kpi-sub num" id="kpi-gw-tonnes">-2.52 t/mo &middot; -30.24 t/yr diverted</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Annualised Cost Savings</div>
+          <div class="kpi-value positive num" id="kpi-annual-savings">£5,097.60</div>
+          <div class="kpi-sub num" id="kpi-monthly-savings">£424.80 / mo (-17.3% spend)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Packaging Recycling Rate</div>
+          <div class="kpi-value num" id="kpi-recycling-rate">54.1%</div>
+          <div class="kpi-sub num" id="kpi-recycling-delta">Up +10.1 pts from 44.0% baseline</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Payback &amp; Year-1 ROI</div>
+          <div class="kpi-value num" id="kpi-payback">3.48 mo</div>
+          <div class="kpi-sub num" id="kpi-roi">244.4% Year-1 ROI (£1,480 setup)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Lifecycle Carbon Saved</div>
+          <div class="kpi-value positive num" id="kpi-co2">27.50 tCO₂e</div>
+          <div class="kpi-sub">Estimated annual avoided emissions</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">12-Week Implementation Trend (Baseline vs. Month 1–2)</h2>
+              <p class="card-subtitle">Weekly packaging tonnes sent to General Waste vs. Segregated Recycling</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-trend"></div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#1e293b;"></span> General Waste (t/wk)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#0f766e;"></span> Recycled Packaging (t/wk)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#d97706;"></span> Rollout Start (Week 5)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Packaging Stream Shift (Baseline vs. Post-Implementation)</h2>
+              <p class="card-subtitle">Monthly tonnes by waste stream across Chilled RTE &amp; Ambient lines</p>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-streams"></div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span> Baseline (t/mo)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#0f766e;"></span> Post-Implementation (t/mo)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Production Area &amp; Material Stream Breakdown</h2>
+            <p class="card-subtitle">Monthly and annualised impact across Chilled Ready-to-Eat Meal Lines and Ambient Lines (Sauces, Chutneys &amp; Marinades)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waste Stream / Bin</th>
+                <th class="right">Baseline (t/mo)</th>
+                <th class="right">Post-Project (t/mo)</th>
+                <th class="right">Monthly Shift</th>
+                <th class="right">Annual Shift</th>
+                <th class="right">Rate (£/t)</th>
+                <th class="right">Annual Cost Impact (£)</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-stream-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Area Comparison: Chilled RTE vs. Ambient Lines</h2>
+            <p class="card-subtitle">Line-group diversion performance and general waste reduction achieved by Month 2</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Production Area</th>
+                <th class="right">Total Packaging (t/mo)</th>
+                <th class="right">Baseline General Waste</th>
+                <th class="right">Post General Waste</th>
+                <th class="right">Diverted (t/mo)</th>
+                <th class="right">General Waste Cut</th>
+                <th class="right">New Recycling Rate</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-area-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALCULATOR -->
+    <section id="tab-calculator" class="tab-panel">
+      <div class="grid-calc">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Site Inputs &amp; UK Benchmark Assumptions</h2>
+              <p class="card-subtitle">Blue fields are editable — all KPIs, charts, and ROI calculations update automatically and save in your browser.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-reset-defaults" type="button">Reset to 18% UK Benchmark</button>
+          </div>
+
+          <div class="range-wrap">
+            <div class="range-header">
+              <span>Target General Waste Reduction (%)</span>
+              <span class="num" id="slider-pct-label">18.0%</span>
+            </div>
+            <input type="range" id="input-reduction-slider" min="5" max="40" step="0.5" value="18" />
+            <small style="color:var(--text-muted);">Drag to model scenarios (proportionally scales Cardboard, Film, and Paperboard diversion) or edit individual stream tonnages below.</small>
+          </div>
+
+          <div class="form-section-title">1. Baseline Monthly Volumes — Chilled RTE Meal Lines (t/month)</div>
+          <div class="input-grid">
+            <div class="field">
+              <label for="in-c-gw">Chilled General Waste (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-c-gw" />
+            </div>
+            <div class="field">
+              <label for="in-c-cb">Chilled Clean Cardboard (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-c-cb" />
+            </div>
+            <div class="field">
+              <label for="in-c-fl">Chilled Clean Plastic Film (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-c-fl" />
+            </div>
+            <div class="field">
+              <label for="in-c-pb">Chilled Clean Paperboard (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-c-pb" />
+            </div>
+          </div>
+
+          <div class="form-section-title">2. Baseline Monthly Volumes — Ambient Lines: Sauces, Chutneys &amp; Marinades (t/month)</div>
+          <div class="input-grid">
+            <div class="field">
+              <label for="in-a-gw">Ambient General Waste (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-a-gw" />
+            </div>
+            <div class="field">
+              <label for="in-a-cb">Ambient Clean Cardboard (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-a-cb" />
+            </div>
+            <div class="field">
+              <label for="in-a-fl">Ambient Clean Plastic Film (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-a-fl" />
+            </div>
+            <div class="field">
+              <label for="in-a-pb">Ambient Clean Paperboard (t/mo)</label>
+              <input type="number" step="0.1" min="0" id="in-a-pb" />
+            </div>
+          </div>
+
+          <div class="form-section-title">3. Monthly Diversion Achieved From General Waste (t/month)</div>
+          <div class="input-grid-3">
+            <div class="field">
+              <label for="in-div-c-cb">Chilled Cardboard (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-c-cb" />
+            </div>
+            <div class="field">
+              <label for="in-div-c-fl">Chilled Film (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-c-fl" />
+            </div>
+            <div class="field">
+              <label for="in-div-c-pb">Chilled Paperboard (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-c-pb" />
+            </div>
+            <div class="field">
+              <label for="in-div-a-cb">Ambient Cardboard (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-a-cb" />
+            </div>
+            <div class="field">
+              <label for="in-div-a-fl">Ambient Film (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-a-fl" />
+            </div>
+            <div class="field">
+              <label for="in-div-a-pb">Ambient Paperboard (+t/mo)</label>
+              <input type="number" step="0.01" min="0" id="in-div-a-pb" />
+            </div>
+          </div>
+
+          <div class="form-section-title">4. UK Commercial Gate Fees &amp; Recycling Rebates (£/tonne)</div>
+          <div class="input-grid">
+            <div class="field">
+              <label for="in-rate-gw">General Waste Disposal (£/t)</label>
+              <input type="number" step="1" id="in-rate-gw" />
+            </div>
+            <div class="field">
+              <label for="in-rate-cb">Clean Cardboard (£/t, negative = rebate)</label>
+              <input type="number" step="1" id="in-rate-cb" />
+            </div>
+            <div class="field">
+              <label for="in-rate-fl">Clean Plastic Film LDPE (£/t)</label>
+              <input type="number" step="1" id="in-rate-fl" />
+            </div>
+            <div class="field">
+              <label for="in-rate-pb">Clean Paperboard (£/t)</label>
+              <input type="number" step="1" id="in-rate-pb" />
+            </div>
+          </div>
+
+          <div class="form-section-title">5. One-Off Implementation Costs (£) &amp; Carbon Factors (tCO₂e/t)</div>
+          <div class="input-grid">
+            <div class="field">
+              <label for="in-capex-bins">Colour-Coded End-of-Line Bins (£)</label>
+              <input type="number" step="10" min="0" id="in-capex-bins" />
+            </div>
+            <div class="field">
+              <label for="in-capex-signs">Wipe-Clean Signage &amp; Floor Labels (£)</label>
+              <input type="number" step="10" min="0" id="in-capex-signs" />
+            </div>
+            <div class="field">
+              <label for="in-capex-liners">Initial Colour-Coded Liners (£)</label>
+              <input type="number" step="10" min="0" id="in-capex-liners" />
+            </div>
+            <div class="field">
+              <label for="in-capex-train">Toolbox Talks &amp; SOP Rollout (£)</label>
+              <input type="number" step="10" min="0" id="in-capex-train" />
+            </div>
+          </div>
+          <div class="input-grid-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="in-co2-cb">Cardboard CO₂e Factor (t/t)</label>
+              <input type="number" step="0.05" min="0" id="in-co2-cb" />
+            </div>
+            <div class="field">
+              <label for="in-co2-fl">Plastic Film CO₂e Factor (t/t)</label>
+              <input type="number" step="0.05" min="0" id="in-co2-fl" />
+            </div>
+            <div class="field">
+              <label for="in-co2-pb">Paperboard CO₂e Factor (t/t)</label>
+              <input type="number" step="0.05" min="0" id="in-co2-pb" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="position:sticky; top:70px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Financial &amp; Environmental Summary</h2>
+              <p class="card-subtitle">Recalculated instantaneously from your site inputs</p>
+            </div>
+          </div>
+          <div class="summary-list" id="calc-summary-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEEKLY CONTAMINATION AUDIT -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="audit-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Bin Checks Logged</div>
+          <div class="kpi-value num" id="audit-total">0</div>
+          <div class="kpi-sub">Chilled RTE &amp; Ambient lines</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Overall Pass Rate</div>
+          <div class="kpi-value positive num" id="audit-pass-rate">0%</div>
+          <div class="kpi-sub">Target: &ge; 90% clean bins</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Minor Contamination</div>
+          <div class="kpi-value num" id="audit-minor-count">0</div>
+          <div class="kpi-sub">1–2 clean mis-sorted items</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Severe Fail Rate</div>
+          <div class="kpi-value num" id="audit-fail-rate">0%</div>
+          <div class="kpi-sub">Target: &lt; 5% (food/PPE in bin)</div>
+        </div>
+      </div>
+
+      <div class="card" id="audit-form-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Log Weekly Recycling Bin Contamination Check</h2>
+            <p class="card-subtitle">Routine compliance check per SOP-ENV-014 — saves automatically to browser storage</p>
+          </div>
+        </div>
+        <form id="audit-form">
+          <div class="input-grid-3">
+            <div class="field">
+              <label for="audit-date">Audit Date</label>
+              <input type="date" id="audit-date" required />
+            </div>
+            <div class="field">
+              <label for="audit-area">Production Area</label>
+              <select id="audit-area" required>
+                <option value="Chilled RTE">Chilled Ready-to-Eat Meal Lines</option>
+                <option value="Ambient">Ambient Lines (Sauces, Chutneys &amp; Marinades)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audit-line">Line</label>
+              <select id="audit-line" required>
+                <option value="Chilled Line 1">Chilled Line 1</option>
+                <option value="Chilled Line 2">Chilled Line 2</option>
+                <option value="Chilled Line 3">Chilled Line 3</option>
+                <option value="Ambient Line 1 (Sauces)">Ambient Line 1 (Sauces)</option>
+                <option value="Ambient Line 2 (Chutneys/Marinades)">Ambient Line 2 (Chutneys/Marinades)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audit-stream">Recycling Bin Checked</label>
+              <select id="audit-stream" required>
+                <option value="Blue — Cardboard">Blue — Clean Cardboard</option>
+                <option value="Yellow — Paperboard">Yellow — Clean Paperboard</option>
+                <option value="Green — Plastic Film">Green — Clean Plastic Film</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audit-status">Inspection Result</label>
+              <select id="audit-status" required>
+                <option value="PASS">PASS (Clean, 0 contamination)</option>
+                <option value="MINOR">MINOR (1–2 clean mis-sorted items)</option>
+                <option value="FAIL">FAIL (Food/sauce/PPE or &gt;2 wrong items)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audit-auditor">Auditor / Supervisor</label>
+              <input type="text" id="audit-auditor" placeholder="e.g., QA / Shift Lead" required />
+            </div>
+          </div>
+          <div class="input-grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="audit-notes">Observation / Contamination Detail</label>
+              <input type="text" id="audit-notes" placeholder="e.g., Clean &amp; dry, boxes flattened properly" />
+            </div>
+            <div class="field">
+              <label for="audit-action">Immediate Corrective Action</label>
+              <input type="text" id="audit-action" placeholder="e.g., None required / Bag diverted &amp; operator briefed" />
+            </div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" type="submit">Add Weekly Check</button>
+            <button class="btn btn-outline" id="btn-export-audit" type="button">Export Audit Log CSV</button>
+            <button class="btn btn-outline" id="btn-reset-audit" type="button">Restore Sample 8-Week Log</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Weekly Contamination Check History</h2>
+            <p class="card-subtitle">Track trend across Chilled RTE &amp; Ambient lines from rollout through Month 2 compliance</p>
+          </div>
+          <div class="filter-bar">
+            <select id="filter-area" aria-label="Filter by area">
+              <option value="ALL">All Areas</option>
+              <option value="Chilled RTE">Chilled RTE Only</option>
+              <option value="Ambient">Ambient Only</option>
+            </select>
+            <select id="filter-status" aria-label="Filter by result">
+              <option value="ALL">All Results</option>
+              <option value="PASS">PASS Only</option>
+              <option value="MINOR">MINOR Only</option>
+              <option value="FAIL">FAIL Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Area</th>
+                <th>Line</th>
+                <th>Bin Stream</th>
+                <th>Result</th>
+                <th>Observation</th>
+                <th>Corrective Action</th>
+                <th>Auditor</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: END-OF-LINE SORTING & SOP GUIDE -->
+    <section id="tab-sop" class="tab-panel">
+      <div class="bin-grid">
+        <div class="bin-card bin-blue">
+          <div class="bin-top">
+            BLUE BIN — CLEAN CARDBOARD
+            <small>Outer transit cases &amp; corrugated trays</small>
+          </div>
+          <div class="bin-body">
+            <h4>Put IN (Clean &amp; Dry)</h4>
+            <ul>
+              <li>Flattened corrugated outer cases</li>
+              <li>Clean corrugated tray inserts</li>
+              <li>Dry cardboard pallet layer pads</li>
+            </ul>
+            <h4>Keep OUT</h4>
+            <ul>
+              <li>Wet, greasy, or sauce-stained boxes</li>
+              <li>Plastic wrap or loose film</li>
+              <li>Wax-coated boxes</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bin-card bin-yellow">
+          <div class="bin-top">
+            YELLOW BIN — CLEAN PAPERBOARD
+            <small>Meal sleeves, cartons &amp; dividers</small>
+          </div>
+          <div class="bin-body">
+            <h4>Put IN (Clean &amp; Dry)</h4>
+            <ul>
+              <li>Unused/rejected clean RTE meal sleeves</li>
+              <li>Clean ambient jar/bottle divider board</li>
+              <li>Dry unsoiled inner display cartons</li>
+            </ul>
+            <h4>Keep OUT</h4>
+            <ul>
+              <li>Food-soiled or damp chilled sleeves</li>
+              <li>Foil-lined multi-layer board</li>
+              <li>Blue roll or paper towels</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bin-card bin-green">
+          <div class="bin-top">
+            GREEN BIN — CLEAN PLASTIC FILM
+            <small>Use CLEAR liner for visual QC</small>
+          </div>
+          <div class="bin-body">
+            <h4>Put IN (Clean &amp; Dry)</h4>
+            <ul>
+              <li>Pallet stretch &amp; shrink wrap</li>
+              <li>Clean outer polythene ingredient bags</li>
+              <li>Clean LDPE transit packaging film</li>
+            </ul>
+            <h4>Keep OUT</h4>
+            <ul>
+              <li>Sauce, chutney, or marinade pouches</li>
+              <li>Rigid trays, tubs, or strapping</li>
+              <li>Gloves, hairnets, or disposable PPE</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bin-card bin-black">
+          <div class="bin-top">
+            BLACK BIN — GENERAL WASTE
+            <small>Soiled packaging &amp; non-recyclables</small>
+          </div>
+          <div class="bin-body">
+            <h4>Put IN</h4>
+            <ul>
+              <li>Sauce/chutney/marinade-stained boxes or film</li>
+              <li>Food-contact lidding film &amp; soiled sleeves</li>
+              <li>Composite multi-layer pouches</li>
+              <li>Gloves, hairnets, blue roll, strapping</li>
+            </ul>
+            <h4>Golden Rule</h4>
+            <ul>
+              <li><strong>When in doubt or soiled &rarr; Black Bin.</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Interactive End-of-Line Sorting Checker (Toolbox Talk Aid)</h2>
+            <p class="card-subtitle">Click any common factory item from Chilled RTE or Ambient lines to check the correct bin per SOP-ENV-014</p>
+          </div>
+        </div>
+        <div class="checker-list" id="checker-chips"></div>
+        <div class="checker-result" id="checker-result">Select an item above to see the correct bin and rationale.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Routine SOP-ENV-014 Compliance &amp; Handover Controls</h2>
+            <p class="card-subtitle">Embedded operational habits sustaining the ~18% general waste reduction</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div>
+            <h3 style="margin-top:0; font-size:0.95rem;">Production &amp; Line Leaders</h3>
+            <ul style="font-size:0.87rem; padding-left:18px; color:var(--text-muted);">
+              <li>Confirm all 4 colour-coded bins, clear film liners, and visual signs are in place at shift pre-start.</li>
+              <li>Flatten corrugated outer boxes before placing into Blue bins to prevent overflow during peak runs.</li>
+              <li>Strip pallet shrink wrap off cardboard bundles before disposal — never drop mixed bundles in one bin.</li>
+              <li>Deliver the 10-minute toolbox talk to all new starters and agency staff before line placement.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0; font-size:0.95rem;">Cleaning / Hygiene &amp; Compliance</h3>
+            <ul style="font-size:0.87rem; padding-left:18px; color:var(--text-muted);">
+              <li>Empty end-of-line bins at <strong>~80% full</strong> and at every shift handover so operators never default to general waste.</li>
+              <li>Maintain strict stream separation during transfer to external balers/skips — never place clean recycling bags in the general waste compactor.</li>
+              <li>Visually gate-check clear film liners before baling; divert any food/PPE-contaminated bag to general waste and notify the Line Leader.</li>
+              <li>Complete the Weekly Contamination Check (target &ge;90% PASS, &lt;5% FAIL) and log corrective actions.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Microsoft Office / Excel temporary lock files
+~$*.xlsx
+~$*.xls
+~$*.docx
+*.tmp
+
+# Editor & IDE directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local exports / scratch
+*.bak
+*.log
