@@ -140,67 +140,67 @@ function Set-Cell {
 $s1 = @{}
 Set-Cell $s1 1 1 "PACKAGING WASTE SEGREGATION & RECYCLING — UK BENCHMARK COST-SAVINGS MODEL" 1 $null 28
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 1 $c $null 1 }
-Set-Cell $s1 2 1 "Chilled Ready-to-Eat Meal Lines & Ambient Product Lines (Sauces, Chutneys & Marinades) | Blue Cells = Editable Site Inputs" 2 $null 20
+Set-Cell $s1 2 1 "Actual Result: ~18% general waste packaging cut in 2 months | Financial, tonnage & carbon outputs below are EDITABLE MODELLED ESTIMATES (Blue = Inputs)" 2 $null 20
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 2 $c $null 2 }
 
-Set-Cell $s1 4 1 "1. EXECUTIVE KPI SUMMARY (LIVE FORMULAS — CALIBRATED TO 18% GENERAL WASTE REDUCTION IN 2 MONTHS)" 3 $null 22
+Set-Cell $s1 4 1 "1. EXECUTIVE KPI SUMMARY — ACTUAL OUTCOME (ROW 6) VS. MODELLED UK BENCHMARK ESTIMATES (ROWS 7–11)" 3 $null 22
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 4 $c $null 3 }
 
-$h1 = @("Key Performance Metric", "Baseline", "Post-Project (Mo 2+)", "Monthly / Pt Shift", "Annualised Impact", "Notes & Benchmark Basis", "")
+$h1 = @("Key Performance Metric", "Modelled Base", "Modelled Post (Mo 2+)", "Monthly / Pt Shift", "Annualised Impact", "Data Type & Benchmark Basis", "")
 for ($i=0; $i -lt 7; $i++) { Set-Cell $s1 5 ($i+1) $h1[$i] 4 $null 22 }
 
 # Row 6: General Waste
-Set-Cell $s1 6 1 "Packaging Sent to General Waste (t/mo)" 21
+Set-Cell $s1 6 1 "General Waste Reduction (Actual -18% | Modelled t)" 21
 Set-Cell $s1 6 2 $null 8 "B23"
 Set-Cell $s1 6 3 $null 8 "C23"
 Set-Cell $s1 6 4 $null 15 "(C6-B6)/B6"
 Set-Cell $s1 6 5 $null 17 "(C6-B6)*12"
-Set-Cell $s1 6 6 "Achieved ~18% reduction within 2 months (t/yr in Col E)" 22
+Set-Cell $s1 6 6 "ACTUAL OUTCOME: -18% cut in 2 mo (Col B/C/E = modelled tonnes)" 22
 Set-Cell $s1 6 7 $null 22
 
 # Row 7: Recycled
-Set-Cell $s1 7 1 "Segregated Recyclable Packaging (t/mo)" 21
+Set-Cell $s1 7 1 "Segregated Recyclables (t/mo) [MODELLED ESTIMATE]" 21
 Set-Cell $s1 7 2 $null 8 "SUM(B24:B26)"
 Set-Cell $s1 7 3 $null 8 "SUM(C24:C26)"
 Set-Cell $s1 7 4 $null 17 "C7-B7"
 Set-Cell $s1 7 5 $null 17 "(C7-B7)*12"
-Set-Cell $s1 7 6 "Clean cardboard, LDPE plastic film & paperboard" 22
+Set-Cell $s1 7 6 "MODELLED ESTIMATE: Clean cardboard, LDPE film & paperboard" 22
 Set-Cell $s1 7 7 $null 22
 
 # Row 8: Recycling Rate
-Set-Cell $s1 8 1 "Site Packaging Recycling Rate (%)" 21
+Set-Cell $s1 8 1 "Packaging Recycling Rate (%) [MODELLED ESTIMATE]" 21
 Set-Cell $s1 8 2 $null 10 "B7/B27"
 Set-Cell $s1 8 3 $null 15 "C7/C27"
 Set-Cell $s1 8 4 $null 15 "C8-B8"
 Set-Cell $s1 8 5 $null 10 "C8"
-Set-Cell $s1 8 6 "Percentage of total packaging waste diverted to recycling" 22
+Set-Cell $s1 8 6 "MODELLED ESTIMATE: % of modelled packaging waste recycled" 22
 Set-Cell $s1 8 7 $null 22
 
 # Row 9: Spend & Savings
-Set-Cell $s1 9 1 "Packaging Waste Disposal Spend (£/mo)" 21
+Set-Cell $s1 9 1 "Disposal Spend & Savings (£) [MODELLED ESTIMATE]" 21
 Set-Cell $s1 9 2 $null 9 "F27"
 Set-Cell $s1 9 3 $null 9 "G27"
 Set-Cell $s1 9 4 $null 16 "B9-C9"
 Set-Cell $s1 9 5 $null 16 "D9*12"
-Set-Cell $s1 9 6 "Col D = Monthly Net Savings; Col E = Annualised Savings" 22
+Set-Cell $s1 9 6 "MODELLED ESTIMATE: £424.80/mo | £5,097.60/yr (HMRC/WRAP/Letsrecycle)" 22
 Set-Cell $s1 9 7 $null 22
 
 # Row 10: Capex & Payback
-Set-Cell $s1 10 1 "Setup Capex (£) / Payback (mo) / Yr-1 ROI" 21
+Set-Cell $s1 10 1 "Capex / Payback (mo) / Yr-1 ROI [MODELLED ESTIMATE]" 21
 Set-Cell $s1 10 2 $null 9 "'Capex & ROI'!D9"
 Set-Cell $s1 10 3 $null 17 "B10/D9"
 Set-Cell $s1 10 4 $null 16 "E9-B10"
 Set-Cell $s1 10 5 $null 15 "(E9-B10)/B10"
-Set-Cell $s1 10 6 "Col B=Capex, C=Payback(mo), D=Yr1 Net (£), E=Yr1 ROI" 22
+Set-Cell $s1 10 6 "MODELLED ESTIMATE: 3.48 mo payback | £3,617.60 Yr1 net | 244.4% ROI" 22
 Set-Cell $s1 10 7 $null 22
 
 # Row 11: Carbon
-Set-Cell $s1 11 1 "Estimated Lifecycle Carbon Saved (tCO2e/yr)" 21
+Set-Cell $s1 11 1 "Lifecycle Carbon Saved (tCO2e/yr) [MODELLED ESTIMATE]" 21
 Set-Cell $s1 11 2 0 8
 Set-Cell $s1 11 3 $null 17 "E34"
 Set-Cell $s1 11 4 $null 17 "E34/12"
 Set-Cell $s1 11 5 $null 17 "E34"
-Set-Cell $s1 11 6 "UK DESNZ/DEFRA illustrative lifecycle factors (editable below)" 22
+Set-Cell $s1 11 6 "MODELLED ESTIMATE: 27.50 tCO2e/yr (DESNZ/DEFRA & WRAP lifecycle)" 22
 Set-Cell $s1 11 7 $null 22
 
 # Section 2: Editable Inputs
@@ -308,16 +308,40 @@ Set-Cell $s1 33 5 $null 17 "C33*D33"
 Set-Cell $s1 33 6 "Avoided general waste disposal + recycled board displacement" 22
 Set-Cell $s1 33 7 $null 22
 
-Set-Cell $s1 34 1 "Total Estimated Carbon Savings" 11
+Set-Cell $s1 34 1 "Total Modelled Carbon Savings" 11
 Set-Cell $s1 34 2 $null 12 "SUM(B31:B33)"
 Set-Cell $s1 34 3 $null 12 "SUM(C31:C33)"
 Set-Cell $s1 34 4 "—" 11
 Set-Cell $s1 34 5 $null 17 "SUM(E31:E33)"
-Set-Cell $s1 34 6 "Edit Col D for strict Scope 3 disposal-only factors (~0.45)" 11
+Set-Cell $s1 34 6 "MODELLED ESTIMATE — Edit Col D for Scope 3 disposal-only (~0.02–0.50)" 11
 Set-Cell $s1 34 7 $null 11
 
-$s1Merges = @("A1:G1","A2:G2","A4:G4","F5:G5","F6:G6","F7:G7","F8:G8","F9:G9","F10:G10","F11:G11","A13:G13","A21:G21","A29:G29","F30:G30","F31:G31","F32:G32","F33:G33","F34:G34")
-$sheet1Xml = Build-SheetXml -RowsMap $s1 -ColWidths @(38, 17, 19, 19, 19, 19, 52) -Merges $s1Merges -FreezeRef "A6"
+# Section 5: References
+Set-Cell $s1 36 1 "5. REFERENCES FOR UK COST ASSUMPTIONS & CARBON CONVERSION FACTORS" 3 $null 22
+for ($c=2; $c -le 7; $c++) { Set-Cell $s1 36 $c $null 3 }
+
+Set-Cell $s1 37 1 "UK Landfill Tax Rates (HMRC)" 21
+Set-Cell $s1 37 2 "https://www.gov.uk/guidance/landfill-tax-rates — Standard rate £103.70/t (2024/25), £126.15/t (from Apr 2025) underpinning commercial general waste fees." 22
+for ($c=3; $c -le 7; $c++) { Set-Cell $s1 37 $c $null 22 }
+
+Set-Cell $s1 38 1 "UK Gate Fees Report (WRAP)" 21
+Set-Cell $s1 38 2 "https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report — Annual UK EfW, landfill & MRF gate fee medians." 22
+for ($c=3; $c -le 7; $c++) { Set-Cell $s1 38 $c $null 22 }
+
+Set-Cell $s1 39 1 "UK Recycling Price Guides (Letsrecycle)" 21
+Set-Cell $s1 39 2 "https://www.letsrecycle.com/prices/ — Indicative UK commercial pricing for baled OCC cardboard, paperboard & clean LDPE plastic film." 22
+for ($c=3; $c -le 7; $c++) { Set-Cell $s1 39 $c $null 22 }
+
+Set-Cell $s1 40 1 "GHG Conversion Factors (DESNZ/DEFRA)" 21
+Set-Cell $s1 40 2 "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting — Official UK waste disposal/recycling GHG tables." 22
+for ($c=3; $c -le 7; $c++) { Set-Cell $s1 40 $c $null 22 }
+
+Set-Cell $s1 41 1 "Lifecycle Emissions Guidance (WRAP)" 21
+Set-Cell $s1 41 2 "https://wrap.ngo — Full lifecycle avoided-emissions basis (disposal + virgin material displacement); strict Scope 3 Cat 5 disposal-only factors are lower." 22
+for ($c=3; $c -le 7; $c++) { Set-Cell $s1 41 $c $null 22 }
+
+$s1Merges = @("A1:G1","A2:G2","A4:G4","F5:G5","F6:G6","F7:G7","F8:G8","F9:G9","F10:G10","F11:G11","A13:G13","A21:G21","A29:G29","F30:G30","F31:G31","F32:G32","F33:G33","F34:G34","A36:G36","B37:G37","B38:G38","B39:G39","B40:G40","B41:G41")
+$sheet1Xml = Build-SheetXml -RowsMap $s1 -ColWidths @(46, 17, 19, 19, 19, 19, 54) -Merges $s1Merges -FreezeRef "A6"
 
 # ---------------- SHEET 2: Weekly Waste & Cost Log ----------------
 $s2 = @{}
@@ -394,9 +418,9 @@ $sheet2Xml = Build-SheetXml -RowsMap $s2 -ColWidths @(24, 24, 15, 17, 15, 15, 15
 
 # ---------------- SHEET 3: Weekly Contamination Audit ----------------
 $s3 = @{}
-Set-Cell $s3 1 1 "WEEKLY RECYCLING BIN CONTAMINATION AUDIT LOG (SOP-ENV-014)" 1 $null 28
+Set-Cell $s3 1 1 "WEEKLY RECYCLING BIN CONTAMINATION AUDIT LOG (PORTFOLIO EXAMPLE SOP-ENV-014)" 1 $null 28
 for ($c=2; $c -le 8; $c++) { Set-Cell $s3 1 $c $null 1 }
-Set-Cell $s3 2 1 "Routine Compliance Check Across Chilled Ready-to-Eat Meal Lines & Ambient Lines (Sauces, Chutneys & Marinades) | Targets: PASS >=90%, FAIL <5%" 2 $null 20
+Set-Cell $s3 2 1 "Illustrative 12-Check Sample Dataset Across Example Chilled RTE & Ambient Lines | Anonymised Portfolio Template | Targets: PASS >=90%, FAIL <5%" 2 $null 20
 for ($c=2; $c -le 8; $c++) { Set-Cell $s3 2 $c $null 2 }
 
 Set-Cell $s3 4 1 "COMPLIANCE SUMMARY (AUTO-CALCULATED FROM ROWS 11–30)" 3 $null 22
@@ -460,9 +484,9 @@ $sheet3Xml = Build-SheetXml -RowsMap $s3 -ColWidths @(22, 18, 34, 22, 12, 54, 52
 
 # ---------------- SHEET 4: Capex & ROI ----------------
 $s4 = @{}
-Set-Cell $s4 1 1 "IMPLEMENTATION CAPEX, PAYBACK & 3-YEAR ROI ANALYSIS" 1 $null 28
+Set-Cell $s4 1 1 "MODELLED IMPLEMENTATION CAPEX, PAYBACK & 3-YEAR ROI ANALYSIS" 1 $null 28
 for ($c=2; $c -le 5; $c++) { Set-Cell $s4 1 $c $null 1 }
-Set-Cell $s4 2 1 "Low-Capex Operational Intervention | Blue Cells = Editable Implementation Cost Inputs" 2 $null 20
+Set-Cell $s4 2 1 "MODELLED ESTIMATES (Illustrative Low-Capex UK Benchmark) | Blue Cells = Editable Implementation Cost Inputs" 2 $null 20
 for ($c=2; $c -le 5; $c++) { Set-Cell $s4 2 $c $null 2 }
 
 $hC = @("Implementation Cost Item", "Quantity", "Unit Cost (£)", "Total Cost (£)", "Notes & Procurement Basis")
@@ -498,32 +522,32 @@ Set-Cell $s4 9 3 "—" 11
 Set-Cell $s4 9 4 $null 13 "SUM(D5:D8)"
 Set-Cell $s4 9 5 "Fully funded from site operational/CI budget" 11
 
-Set-Cell $s4 11 1 "FINANCIAL RETURN & PAYBACK SUMMARY (LINKED TO DASHBOARD)" 3 $null 22
+Set-Cell $s4 11 1 "MODELLED FINANCIAL RETURN & PAYBACK SUMMARY (EDITABLE ESTIMATES)" 3 $null 22
 for ($c=2; $c -le 5; $c++) { Set-Cell $s4 11 $c $null 3 }
 
-Set-Cell $s4 12 1 "Monthly Net Disposal Cost Savings (£/mo)" 21
+Set-Cell $s4 12 1 "Modelled Monthly Net Disposal Savings (£/mo)" 21
 Set-Cell $s4 12 4 $null 16 "'Dashboard & Assumptions'!D9"
-Set-Cell $s4 12 5 "Steady-state savings achieved from Month 2 onwards" 22
+Set-Cell $s4 12 5 "MODELLED ESTIMATE — steady-state monthly savings from Month 2" 22
 
-Set-Cell $s4 13 1 "Annualised Net Disposal Cost Savings (£/yr)" 21
+Set-Cell $s4 13 1 "Modelled Annualised Net Savings (£/yr)" 21
 Set-Cell $s4 13 4 $null 16 "'Dashboard & Assumptions'!E9"
-Set-Cell $s4 13 5 "Recurring annual savings embedded via SOP-ENV-014" 22
+Set-Cell $s4 13 5 "MODELLED ESTIMATE — £5,097.60/yr at UK benchmark rates" 22
 
-Set-Cell $s4 14 1 "Simple Payback Period (Months)" 21
+Set-Cell $s4 14 1 "Modelled Simple Payback Period (Months)" 21
 Set-Cell $s4 14 4 $null 17 "D9/D12"
-Set-Cell $s4 14 5 "Total setup cost divided by monthly net savings" 22
+Set-Cell $s4 14 5 "MODELLED ESTIMATE — 3.48 months (setup capex / monthly savings)" 22
 
-Set-Cell $s4 15 1 "Year-1 Net Financial Benefit (£)" 21
+Set-Cell $s4 15 1 "Modelled Year-1 Net Financial Benefit (£)" 21
 Set-Cell $s4 15 4 $null 16 "D13-D9"
-Set-Cell $s4 15 5 "Annualised savings less one-off implementation cost" 22
+Set-Cell $s4 15 5 "MODELLED ESTIMATE — annualised savings less setup capex" 22
 
-Set-Cell $s4 16 1 "Year-1 Return on Investment (ROI %)" 21
+Set-Cell $s4 16 1 "Modelled Year-1 Return on Investment (ROI %)" 21
 Set-Cell $s4 16 4 $null 15 "D15/D9"
-Set-Cell $s4 16 5 "Net Year-1 benefit as % of setup capex" 22
+Set-Cell $s4 16 5 "MODELLED ESTIMATE — 244.43% Year-1 ROI on £1,480 setup" 22
 
-Set-Cell $s4 17 1 "3-Year Cumulative Net Financial Benefit (£)" 11
+Set-Cell $s4 17 1 "Modelled 3-Year Cumulative Net Benefit (£)" 11
 Set-Cell $s4 17 4 $null 16 "(D13*3)-D9"
-Set-Cell $s4 17 5 "3 years of recurring savings minus initial setup cost" 11
+Set-Cell $s4 17 5 "MODELLED ESTIMATE — 3 years modelled savings minus setup capex" 11
 
 $sheet4Xml = Build-SheetXml -RowsMap $s4 -ColWidths @(44, 12, 16, 18, 48) -Merges @("A1:E1","A2:E2","A11:E11") -FreezeRef "A5"
 

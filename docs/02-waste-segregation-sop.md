@@ -1,13 +1,15 @@
-# Standard Operating Procedure: End-of-Line Packaging Waste Segregation & Recycling
+# Portfolio Example SOP: End-of-Line Packaging Waste Segregation & Recycling
 
-| Document Control | Details |
+> **Portfolio Example Notice:** This document is a generalised, anonymised **portfolio example template** illustrating the operational controls designed and embedded during the packaging waste segregation project. It is **not** a confidential company document and contains no proprietary site details, internal document IDs, or client-sensitive information.
+
+| Example Document Control | Details |
 | --- | --- |
-| **Document Reference** | `SOP-ENV-014` |
-| **Version** | `2.0` (Updated for Colour-Coded End-of-Line Segregation & Weekly Compliance Checks) |
-| **Applies To** | Chilled Ready-to-Eat (RTE) Meal Lines & Ambient Product Lines (Sauces, Chutneys & Marinades) |
-| **Document Owner** | Sustainability / Operations Lead |
-| **Review Cycle** | Annual (or upon line/packaging/waste-contractor change) |
-| **Alignment** | Site Environmental Policy, UK Duty of Care (Environmental Protection Act 1990), BRCGS Food Safety Waste Controls, ISO 14001 |
+| **Template Reference** | `SOP-ENV-014` *(Illustrative Portfolio Example)* |
+| **Example Version** | `2.0` (Updated for Colour-Coded End-of-Line Segregation & Weekly Compliance Checks) |
+| **Illustrative Scope** | UK Food Manufacturing — Chilled Ready-to-Eat (RTE) Meal Lines & Ambient Product Lines (Sauces, Chutneys & Marinades) |
+| **Example Owner Role** | Sustainability / Operations Lead |
+| **Recommended Review Cycle** | Annual (or upon line/packaging/waste-contractor change) |
+| **Standards Alignment** | UK Duty of Care (Environmental Protection Act 1990), BRCGS Food Safety Waste Controls, ISO 14001 |
 
 ---
 
@@ -104,7 +106,7 @@ A simple weekly audit is conducted every week (rotating days/shifts) across all 
 - All Production operators, agency staff, and Cleaning team members must complete the **10-Minute Packaging Segregation Toolbox Talk** (`docs/03-toolbox-talk-guide.md`) at induction and annually thereafter, with signed attendance retained on file.
 - Waste contractor weighbridge tickets and monthly waste transfer notes must be reconciled monthly against site KPIs.
 
-| Version | Date | Author | Summary of Changes |
+| Example Version | Stage | Role | Summary of Changes |
 | --- | --- | --- | --- |
-| 1.0 | Pre-project | Site Operations | Initial general waste & ad-hoc cardboard procedure |
+| 1.0 | Baseline (Pre-Project) | Operations | Initial general waste & ad-hoc cardboard procedure |
 | 2.0 | Post-Month 2 | Sustainability / Ops Lead | Embedded colour-coded end-of-line bins for Chilled RTE & Ambient lines, clean film/paperboard streams, toolbox talk requirement, and weekly contamination audit |

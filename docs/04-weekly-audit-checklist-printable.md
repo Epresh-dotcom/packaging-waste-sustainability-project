@@ -1,7 +1,9 @@
-# Printable Weekly Recycling Bin Contamination Check (Shop Floor Sheet)
+# Portfolio Example: Printable Weekly Recycling Bin Contamination Check
 
-**Document Ref:** `SOP-ENV-014-CHK` | **Frequency:** Weekly (rotate shift & day)  
-**Scope:** Chilled Ready-to-Eat Meal Lines & Ambient Product Lines (Sauces, Chutneys & Marinades)
+> **Portfolio Example Notice:** Anonymised shop-floor audit checklist template illustrating the weekly compliance check format. Line names below are generic examples.
+
+**Example Ref:** `SOP-ENV-014-CHK` *(Portfolio Template)* | **Frequency:** Weekly (rotate shift & day)  
+**Illustrative Scope:** Chilled Ready-to-Eat Meal Lines & Ambient Product Lines (Sauces, Chutneys & Marinades)
 
 **Week Commencing:** `____ / ____ / 20____` | **Shift:** `Day / Late / Night` | **Auditor:** `______________________`
 

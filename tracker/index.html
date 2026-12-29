@@ -11,10 +11,10 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>Packaging Waste Segregation &amp; Cost-Savings Tracker</h1>
-        <p>Chilled Ready-to-Eat Meal Lines &amp; Ambient Product Lines (Sauces, Chutneys &amp; Marinades) &middot; SOP-ENV-014</p>
+        <p>Chilled Ready-to-Eat Meal Lines &amp; Ambient Product Lines (Sauces, Chutneys &amp; Marinades) &middot; Portfolio Example SOP-ENV-014</p>
       </div>
       <div class="topbar-actions">
-        <span class="pill pill-benchmark"><span class="pill-dot"></span> UK Benchmark Model (Editable)</span>
+        <span class="pill pill-benchmark"><span class="pill-dot"></span> Actual Result (-18%) + Modelled UK Estimates</span>
         <button class="btn btn-ghost" id="btn-export-summary" type="button">Export Summary CSV</button>
         <button class="btn btn-ghost" id="btn-print" type="button">Print / Save PDF</button>
       </div>
@@ -35,36 +35,54 @@
     <section id="tab-dashboard" class="tab-panel active">
       <div class="notice-banner">
         <div>
-          <strong>Live Model Connected:</strong> Operational outcome (~18% general waste packaging reduction within 2 months) is paired with editable UK food-manufacturing benchmark costs &amp; tonnages.
+          <strong>Actual Result vs. Modelled Estimates:</strong> The <strong>~18% reduction</strong> in packaging waste sent to general waste within 2 months is the documented project outcome. All £ savings (£5,097.60/yr), payback (3.48 mo), ROI (244.4%), recycling rate, tonnage, and carbon figures (27.50 tCO₂e/yr) are <strong>editable modelled estimates</strong> based on published UK benchmarks.
         </div>
-        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Edit Site Numbers &rarr;</button>
+        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Edit Assumptions &amp; Sources &rarr;</button>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">General Waste Reduction</div>
+      <div class="kpi-split">
+        <div class="kpi-card kpi-card-actual">
+          <div class="kpi-card-head">
+            <span class="tag-actual">Actual Site Outcome</span>
+            <div class="kpi-label">General Waste Reduction</div>
+          </div>
           <div class="kpi-value positive num" id="kpi-gw-reduction">-18.0%</div>
-          <div class="kpi-sub num" id="kpi-gw-tonnes">-2.52 t/mo &middot; -30.24 t/yr diverted</div>
+          <div class="kpi-sub num" id="kpi-gw-tonnes">Achieved in 2 months &middot; Modelled: -2.52 t/mo (-30.24 t/yr)</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Annualised Cost Savings</div>
-          <div class="kpi-value positive num" id="kpi-annual-savings">£5,097.60</div>
-          <div class="kpi-sub num" id="kpi-monthly-savings">£424.80 / mo (-17.3% spend)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Packaging Recycling Rate</div>
-          <div class="kpi-value num" id="kpi-recycling-rate">54.1%</div>
-          <div class="kpi-sub num" id="kpi-recycling-delta">Up +10.1 pts from 44.0% baseline</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Payback &amp; Year-1 ROI</div>
-          <div class="kpi-value num" id="kpi-payback">3.48 mo</div>
-          <div class="kpi-sub num" id="kpi-roi">244.4% Year-1 ROI (£1,480 setup)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Lifecycle Carbon Saved</div>
-          <div class="kpi-value positive num" id="kpi-co2">27.50 tCO₂e</div>
-          <div class="kpi-sub">Estimated annual avoided emissions</div>
+
+        <div class="kpi-grid-4">
+          <div class="kpi-card kpi-card-modelled">
+            <div class="kpi-card-head">
+              <span class="tag-modelled">Modelled Estimate</span>
+              <div class="kpi-label">Annualised Cost Savings</div>
+            </div>
+            <div class="kpi-value positive num" id="kpi-annual-savings">£5,097.60</div>
+            <div class="kpi-sub num" id="kpi-monthly-savings">£424.80 / mo (-17.3% spend) &middot; Modelled</div>
+          </div>
+          <div class="kpi-card kpi-card-modelled">
+            <div class="kpi-card-head">
+              <span class="tag-modelled">Modelled Estimate</span>
+              <div class="kpi-label">Packaging Recycling Rate</div>
+            </div>
+            <div class="kpi-value num" id="kpi-recycling-rate">54.1%</div>
+            <div class="kpi-sub num" id="kpi-recycling-delta">Up +10.1 pts from 44.0% modelled baseline</div>
+          </div>
+          <div class="kpi-card kpi-card-modelled">
+            <div class="kpi-card-head">
+              <span class="tag-modelled">Modelled Estimate</span>
+              <div class="kpi-label">Payback &amp; Year-1 ROI</div>
+            </div>
+            <div class="kpi-value num" id="kpi-payback">3.48 mo</div>
+            <div class="kpi-sub num" id="kpi-roi">244.4% Year-1 ROI (£1,480 modelled setup)</div>
+          </div>
+          <div class="kpi-card kpi-card-modelled">
+            <div class="kpi-card-head">
+              <span class="tag-modelled">Modelled Estimate</span>
+              <div class="kpi-label">Lifecycle Carbon Saved</div>
+            </div>
+            <div class="kpi-value positive num" id="kpi-co2">27.50 tCO₂e</div>
+            <div class="kpi-sub">Modelled annual avoided emissions</div>
+          </div>
         </div>
       </div>
 
@@ -72,8 +90,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">12-Week Implementation Trend (Baseline vs. Month 1–2)</h2>
-              <p class="card-subtitle">Weekly packaging tonnes sent to General Waste vs. Segregated Recycling</p>
+              <h2 class="card-title">Modelled 12-Week Implementation Trend (Illustrative Scenario)</h2>
+              <p class="card-subtitle">Modelled weekly packaging tonnes calibrated to the actual -18% reduction by Month 2</p>
             </div>
           </div>
           <div class="chart-box" id="chart-trend"></div>
@@ -87,8 +105,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Packaging Stream Shift (Baseline vs. Post-Implementation)</h2>
-              <p class="card-subtitle">Monthly tonnes by waste stream across Chilled RTE &amp; Ambient lines</p>
+              <h2 class="card-title">Modelled Packaging Stream Shift (Illustrative Scenario)</h2>
+              <p class="card-subtitle">Modelled monthly tonnes by waste stream across Chilled RTE &amp; Ambient lines</p>
             </div>
           </div>
           <div class="chart-box" id="chart-streams"></div>
@@ -297,12 +315,29 @@
         <div class="card" style="position:sticky; top:70px;">
           <div class="card-header">
             <div>
+              <span class="tag-modelled" style="margin-bottom:6px;">Modelled Estimates</span>
               <h2 class="card-title">Live Financial &amp; Environmental Summary</h2>
-              <p class="card-subtitle">Recalculated instantaneously from your site inputs</p>
+              <p class="card-subtitle">Modelled outputs recalculated instantaneously from editable inputs</p>
             </div>
           </div>
           <div class="summary-list" id="calc-summary-list"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">References for UK Cost Assumptions &amp; Carbon Conversion Factors</h2>
+            <p class="card-subtitle">Authoritative public sources underpinning the editable UK food-manufacturing benchmark defaults</p>
+          </div>
+        </div>
+        <ul class="ref-list">
+          <li><strong>UK Landfill Tax Floor (General Waste £175/t assumption):</strong> HM Revenue &amp; Customs (HMRC), <a href="https://www.gov.uk/guidance/landfill-tax-rates" target="_blank" rel="noopener noreferrer">UK Landfill Tax Rates</a> (£103.70/t in 2024/25; £126.15/t from April 2025) combined with commercial skip/compactor haulage and gate fees.</li>
+          <li><strong>UK Commercial Gate Fee Benchmarks:</strong> WRAP, <a href="https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report" target="_blank" rel="noopener noreferrer">Comparing the Cost of Alternative Waste Treatment Options (UK Gate Fees Report)</a> — annual median gate fees for Energy-from-Waste (EfW), landfill, and MRFs.</li>
+          <li><strong>Recycling Rebate &amp; Collection Rates (Cardboard -£20/t, LDPE Film £35/t, Paperboard £25/t):</strong> Letsrecycle.com, <a href="https://www.letsrecycle.com/prices/" target="_blank" rel="noopener noreferrer">UK Recovered Paper &amp; Plastics Price Guides</a> — conservative commercial benchmarks for baled OCC, mixed board, and clean LDPE film.</li>
+          <li><strong>Carbon Conversion Factors:</strong> UK Department for Energy Security and Net Zero (DESNZ) &amp; DEFRA, <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener noreferrer">UK Government GHG Conversion Factors for Company Reporting</a> (Waste Disposal tables).</li>
+          <li><strong>Lifecycle vs. Scope 3 Boundary Note:</strong> Default editable factors (0.85 tCO₂e/t cardboard, 1.10 tCO₂e/t LDPE film, 0.80 tCO₂e/t paperboard) reflect illustrative <em>full lifecycle avoided emissions</em> (disposal avoidance + virgin material displacement per <a href="https://wrap.ngo" target="_blank" rel="noopener noreferrer">WRAP</a> guidance). Under strict GHG Protocol Scope 3 Category 5 (disposal-only DESNZ/DEFRA factors), direct treatment savings are lower (~0.02–0.50 tCO₂e/t depending on EfW vs. landfill baseline) — edit the factors above to match your reporting boundary.</li>
+        </ul>
       </div>
     </section>
 
@@ -403,8 +438,9 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <span class="tag-modelled" style="margin-bottom:6px;">Illustrative Sample Dataset</span>
             <h2 class="card-title">Weekly Contamination Check History</h2>
-            <p class="card-subtitle">Track trend across Chilled RTE &amp; Ambient lines from rollout through Month 2 compliance</p>
+            <p class="card-subtitle">Anonymised example audit records across example Chilled RTE &amp; Ambient lines (add your own site checks above)</p>
           </div>
           <div class="filter-bar">
             <select id="filter-area" aria-label="Filter by area">
@@ -443,6 +479,11 @@
 
     <!-- TAB 4: END-OF-LINE SORTING & SOP GUIDE -->
     <section id="tab-sop" class="tab-panel">
+      <div class="notice-banner">
+        <div>
+          <strong>Portfolio Example SOP (`SOP-ENV-014`):</strong> This sorting guide and procedure summary is an anonymised portfolio example illustrating the operational controls implemented — not a confidential company document.
+        </div>
+      </div>
       <div class="bin-grid">
         <div class="bin-card bin-blue">
           <div class="bin-top">

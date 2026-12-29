@@ -3,120 +3,182 @@
     "title": "Packaging Waste Segregation & Recycling Improvement Project",
     "sector": "UK Food Manufacturing",
     "production_areas": [
-      "Chilled Ready-to-Eat (RTE) Meal Lines (Chilled Lines 1–3)",
-      "Ambient Product Lines — Sauces, Chutneys & Marinades (Ambient Line 1: Sauces; Ambient Line 2: Chutneys/Marinades)"
+      "Chilled Ready-to-Eat (RTE) Meal Lines",
+      "Ambient Product Lines (Sauces, Chutneys & Marinades)"
     ],
-    "sop_reference": "SOP-ENV-014",
-    "timeframe_to_target_months": 2,
-    "benchmark_note": "Core operational outcome (~18% general waste packaging reduction within 2 months) reflects the delivered project; tonnage, UK £/tonne gate fees, capex, and lifecycle CO2e factors are editable UK food-manufacturing benchmarks calibrated to that 18.0% reduction."
+    "example_sop_reference": "SOP-ENV-014 (Anonymised Portfolio Example)",
+    "disclosure": "Actual operational outcomes are stored strictly separately from illustrative UK modelled financial, tonnage, carbon, and sample audit estimates."
   },
-  "baseline_monthly_tonnes": {
-    "chilled_rte": {
-      "general_waste": 8.50,
-      "clean_cardboard": 3.50,
-      "clean_plastic_film_ldpe": 1.20,
-      "clean_paperboard": 1.80,
-      "total": 15.00
+  "actual_project_outcomes": {
+    "general_waste_packaging_reduction_pct": 18.0,
+    "timeframe_months": 2,
+    "material_streams_recovered": [
+      "Clean corrugated cardboard",
+      "Clean LDPE plastic film",
+      "Clean paperboard"
+    ],
+    "interventions": [
+      "Clearer colour-coded bins at the end of each chilled RTE and ambient line",
+      "Updated waste segregation procedure embedded into Standard Operating Procedures",
+      "Short toolbox talks for Production operators and Cleaning teams",
+      "Simple weekly contamination check on recycling bins embedded into routine compliance checks"
+    ],
+    "observed_qualitative_outcomes": [
+      "Increased volume of packaging material correctly segregated for recycling",
+      "Reduced waste disposal costs",
+      "Improved overall site recycling rate"
+    ]
+  },
+  "illustrative_uk_model": {
+    "status": "MODELLED ESTIMATES — EDITABLE UK BENCHMARK ASSUMPTIONS",
+    "example_lines": [
+      "Chilled Line 1",
+      "Chilled Line 2",
+      "Chilled Line 3",
+      "Ambient Line 1 (Sauces)",
+      "Ambient Line 2 (Chutneys/Marinades)"
+    ],
+    "baseline_monthly_tonnes": {
+      "chilled_rte": {
+        "general_waste": 8.50,
+        "clean_cardboard": 3.50,
+        "clean_plastic_film_ldpe": 1.20,
+        "clean_paperboard": 1.80,
+        "total": 15.00
+      },
+      "ambient_sauces_chutneys_marinades": {
+        "general_waste": 5.50,
+        "clean_cardboard": 3.00,
+        "clean_plastic_film_ldpe": 0.80,
+        "clean_paperboard": 0.70,
+        "total": 10.00
+      },
+      "site_total": {
+        "general_waste": 14.00,
+        "clean_cardboard": 6.50,
+        "clean_plastic_film_ldpe": 2.00,
+        "clean_paperboard": 2.50,
+        "recycled_total": 11.00,
+        "total_packaging": 25.00,
+        "recycling_rate_pct": 44.00
+      }
     },
-    "ambient_sauces_chutneys_marinades": {
-      "general_waste": 5.50,
-      "clean_cardboard": 3.00,
-      "clean_plastic_film_ldpe": 0.80,
-      "clean_paperboard": 0.70,
-      "total": 10.00
+    "monthly_diversion_calibrated_to_18pct_tonnes": {
+      "chilled_rte": {
+        "clean_cardboard": 0.65,
+        "clean_plastic_film_ldpe": 0.42,
+        "clean_paperboard": 0.40,
+        "total_diverted": 1.47,
+        "general_waste_reduction_pct": 17.29
+      },
+      "ambient_sauces_chutneys_marinades": {
+        "clean_cardboard": 0.55,
+        "clean_plastic_film_ldpe": 0.30,
+        "clean_paperboard": 0.20,
+        "total_diverted": 1.05,
+        "general_waste_reduction_pct": 19.09
+      },
+      "site_total": {
+        "clean_cardboard": 1.20,
+        "clean_plastic_film_ldpe": 0.72,
+        "clean_paperboard": 0.60,
+        "total_diverted_monthly": 2.52,
+        "total_diverted_annual": 30.24,
+        "general_waste_reduction_pct": 18.00
+      }
     },
-    "site_total": {
-      "general_waste": 14.00,
-      "clean_cardboard": 6.50,
-      "clean_plastic_film_ldpe": 2.00,
-      "clean_paperboard": 2.50,
-      "recycled_total": 11.00,
+    "post_implementation_monthly_tonnes": {
+      "general_waste": 11.48,
+      "clean_cardboard": 7.70,
+      "clean_plastic_film_ldpe": 2.72,
+      "clean_paperboard": 3.10,
+      "recycled_total": 13.52,
       "total_packaging": 25.00,
-      "recycling_rate_pct": 44.00
+      "recycling_rate_pct": 54.08,
+      "recycling_rate_lift_pts": 10.08
+    },
+    "uk_rates_gbp_per_tonne": {
+      "general_waste_disposal": 175.00,
+      "clean_cardboard_rebate": -20.00,
+      "clean_plastic_film_ldpe": 35.00,
+      "clean_paperboard": 25.00
+    },
+    "modelled_financials_gbp": {
+      "baseline_monthly_spend": 2452.50,
+      "baseline_annual_spend": 29430.00,
+      "post_monthly_spend": 2027.70,
+      "post_annual_spend": 24332.40,
+      "monthly_net_savings": 424.80,
+      "annualised_net_savings": 5097.60,
+      "total_spend_reduction_pct": 17.32,
+      "one_off_capex": {
+        "colour_coded_bins": 975.00,
+        "wipe_clean_signage_and_labels": 225.00,
+        "initial_liner_stock": 120.00,
+        "toolbox_talks_and_sop_rollout": 160.00,
+        "total": 1480.00
+      },
+      "simple_payback_months": 3.48,
+      "year_1_net_benefit": 3617.60,
+      "year_1_roi_pct": 244.43,
+      "three_year_cumulative_net_benefit": 13812.80
+    },
+    "modelled_lifecycle_carbon_tco2e_per_year": {
+      "methodology": "Illustrative full lifecycle avoided emissions (avoided disposal + virgin material displacement); strict GHG Protocol Scope 3 Cat 5 disposal-only factors are lower.",
+      "factors_tco2e_per_tonne": {
+        "clean_cardboard": 0.85,
+        "clean_plastic_film_ldpe": 1.10,
+        "clean_paperboard": 0.80
+      },
+      "annual_savings_by_stream": {
+        "clean_cardboard": 12.24,
+        "clean_plastic_film_ldpe": 9.504,
+        "clean_paperboard": 5.76
+      },
+      "total_annual_co2e_saved": 27.504
+    },
+    "illustrative_audit_dataset_summary": {
+      "total_checks_logged": 12,
+      "pass_count": 9,
+      "minor_count": 2,
+      "fail_count": 1,
+      "rollout_overall_pass_rate_pct": 75.00,
+      "rollout_overall_fail_rate_pct": 8.33,
+      "month_2_steady_state_checks": 6,
+      "month_2_steady_state_pass_rate_pct": 100.00,
+      "month_2_steady_state_fail_rate_pct": 0.00
     }
   },
-  "monthly_diversion_from_general_waste_tonnes": {
-    "chilled_rte": {
-      "clean_cardboard": 0.65,
-      "clean_plastic_film_ldpe": 0.42,
-      "clean_paperboard": 0.40,
-      "total_diverted": 1.47,
-      "general_waste_reduction_pct": 17.29
+  "references": [
+    {
+      "category": "Waste Disposal Cost Assumptions",
+      "source": "HM Revenue & Customs (HMRC) — UK Landfill Tax Rates",
+      "url": "https://www.gov.uk/guidance/landfill-tax-rates",
+      "notes": "Standard UK Landfill Tax rate (£103.70/t in 2024/25; £126.15/t from April 2025), underpinning commercial residual waste disposal charges."
     },
-    "ambient_sauces_chutneys_marinades": {
-      "clean_cardboard": 0.55,
-      "clean_plastic_film_ldpe": 0.30,
-      "clean_paperboard": 0.20,
-      "total_diverted": 1.05,
-      "general_waste_reduction_pct": 19.09
+    {
+      "category": "Waste Disposal Cost Assumptions",
+      "source": "WRAP — Comparing the Cost of Alternative Waste Treatment Options (UK Gate Fees Report)",
+      "url": "https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report",
+      "notes": "Annual UK survey of EfW, landfill, and MRF gate fee medians."
     },
-    "site_total": {
-      "clean_cardboard": 1.20,
-      "clean_plastic_film_ldpe": 0.72,
-      "clean_paperboard": 0.60,
-      "total_diverted_monthly": 2.52,
-      "total_diverted_annual": 30.24,
-      "general_waste_reduction_pct": 18.00
+    {
+      "category": "Recycling Rebate & Collection Assumptions",
+      "source": "Letsrecycle.com — UK Recovered Paper & Plastics Price Guides",
+      "url": "https://www.letsrecycle.com/prices/",
+      "notes": "Indicative UK commercial prices for baled OCC cardboard, paperboard, and clean LDPE film."
+    },
+    {
+      "category": "Carbon Conversion Factors",
+      "source": "UK DESNZ / DEFRA — UK Government GHG Conversion Factors for Company Reporting",
+      "url": "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting",
+      "notes": "Official UK waste-disposal and recycling GHG conversion factor tables."
+    },
+    {
+      "category": "Carbon Conversion Factors",
+      "source": "WRAP — Resource Efficiency & Lifecycle Emissions Guidance",
+      "url": "https://wrap.ngo",
+      "notes": "Lifecycle avoided-emissions methodology combining disposal avoidance and virgin material displacement."
     }
-  },
-  "post_implementation_monthly_tonnes": {
-    "general_waste": 11.48,
-    "clean_cardboard": 7.70,
-    "clean_plastic_film_ldpe": 2.72,
-    "clean_paperboard": 3.10,
-    "recycled_total": 13.52,
-    "total_packaging": 25.00,
-    "recycling_rate_pct": 54.08,
-    "recycling_rate_lift_pts": 10.08
-  },
-  "uk_rates_gbp_per_tonne": {
-    "general_waste_disposal": 175.00,
-    "clean_cardboard_rebate": -20.00,
-    "clean_plastic_film_ldpe": 35.00,
-    "clean_paperboard": 25.00
-  },
-  "financials_gbp": {
-    "baseline_monthly_spend": 2452.50,
-    "baseline_annual_spend": 29430.00,
-    "post_monthly_spend": 2027.70,
-    "post_annual_spend": 24332.40,
-    "monthly_net_savings": 424.80,
-    "annualised_net_savings": 5097.60,
-    "total_spend_reduction_pct": 17.32,
-    "one_off_capex": {
-      "colour_coded_bins": 975.00,
-      "wipe_clean_signage_and_labels": 225.00,
-      "initial_liner_stock": 120.00,
-      "toolbox_talks_and_sop_rollout": 160.00,
-      "total": 1480.00
-    },
-    "simple_payback_months": 3.48,
-    "year_1_net_benefit": 3617.60,
-    "year_1_roi_pct": 244.43,
-    "three_year_cumulative_net_benefit": 13812.80
-  },
-  "lifecycle_carbon_impact_tco2e_per_year": {
-    "factors_tco2e_per_tonne": {
-      "clean_cardboard": 0.85,
-      "clean_plastic_film_ldpe": 1.10,
-      "clean_paperboard": 0.80
-    },
-    "annual_savings_by_stream": {
-      "clean_cardboard": 12.24,
-      "clean_plastic_film_ldpe": 9.504,
-      "clean_paperboard": 5.76
-    },
-    "total_annual_co2e_saved": 27.504
-  },
-  "weekly_contamination_audit_summary": {
-    "total_checks_logged": 12,
-    "pass_count": 9,
-    "minor_count": 2,
-    "fail_count": 1,
-    "rollout_overall_pass_rate_pct": 75.00,
-    "rollout_overall_fail_rate_pct": 8.33,
-    "month_2_steady_state_checks": 6,
-    "month_2_steady_state_pass_rate_pct": 100.00,
-    "month_2_steady_state_fail_rate_pct": 0.00
-  }
+  ]
 }

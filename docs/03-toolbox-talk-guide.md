@@ -1,9 +1,11 @@
-# 10-Minute Toolbox Talk: Right Bin, First Time — Packaging Waste Segregation
+# Portfolio Example Toolbox Talk: Right Bin, First Time — Packaging Waste Segregation
+
+> **Portfolio Example Notice:** Anonymised training template illustrating the 10-minute shift briefings delivered to Production and Cleaning teams. Adapt bin colours, line names, and document references before use at any live facility.
 
 **Target Audience:** Production Operators, Line Leaders & Cleaning/Hygiene Teams  
-**Production Areas:** Chilled Ready-to-Eat (RTE) Meal Lines & Ambient Lines (Sauces, Chutneys & Marinades)  
+**Illustrative Areas:** Chilled Ready-to-Eat (RTE) Meal Lines & Ambient Lines (Sauces, Chutneys & Marinades)  
 **Duration:** 10 Minutes (deliver at shift handover or pre-start huddle)  
-**Linked Procedure:** `SOP-ENV-014` — End-of-Line Packaging Waste Segregation & Recycling
+**Linked Example Procedure:** `SOP-ENV-014` *(Portfolio Example)* — End-of-Line Packaging Waste Segregation & Recycling
 
 ---
 

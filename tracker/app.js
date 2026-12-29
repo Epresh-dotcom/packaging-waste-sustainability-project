@@ -173,13 +173,13 @@
     const r = computeMetrics(model);
 
     document.getElementById("kpi-gw-reduction").textContent = "-" + fmtNum(r.gw_reduction_pct, 1) + "%";
-    document.getElementById("kpi-gw-tonnes").textContent = "-" + fmtNum(r.div_total, 2) + " t/mo · -" + fmtNum(r.div_total * 12, 2) + " t/yr diverted";
+    document.getElementById("kpi-gw-tonnes").textContent = "Achieved in 2 months · Modelled: -" + fmtNum(r.div_total, 2) + " t/mo (-" + fmtNum(r.div_total * 12, 2) + " t/yr)";
     document.getElementById("kpi-annual-savings").textContent = fmtCurrency(r.savings_yr, 2);
-    document.getElementById("kpi-monthly-savings").textContent = fmtCurrency(r.savings_mo, 2) + " / mo (-" + fmtNum(r.spend_cut_pct, 1) + "% spend)";
+    document.getElementById("kpi-monthly-savings").textContent = fmtCurrency(r.savings_mo, 2) + " / mo (-" + fmtNum(r.spend_cut_pct, 1) + "% spend) · Modelled";
     document.getElementById("kpi-recycling-rate").textContent = fmtNum(r.post_recycle_rate, 1) + "%";
-    document.getElementById("kpi-recycling-delta").textContent = "Up +" + fmtNum(r.post_recycle_rate - r.base_recycle_rate, 1) + " pts from " + fmtNum(r.base_recycle_rate, 1) + "% baseline";
+    document.getElementById("kpi-recycling-delta").textContent = "Up +" + fmtNum(r.post_recycle_rate - r.base_recycle_rate, 1) + " pts from " + fmtNum(r.base_recycle_rate, 1) + "% modelled baseline";
     document.getElementById("kpi-payback").textContent = Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) + " mo" : "N/A";
-    document.getElementById("kpi-roi").textContent = fmtNum(r.yr1_roi_pct, 1) + "% Year-1 ROI (" + fmtCurrency(r.total_capex, 0) + " setup)";
+    document.getElementById("kpi-roi").textContent = fmtNum(r.yr1_roi_pct, 1) + "% Year-1 ROI (" + fmtCurrency(r.total_capex, 0) + " modelled setup)";
     document.getElementById("kpi-co2").textContent = fmtNum(r.co2_yr, 2) + " tCO₂e";
 
     renderTrendChart(r);
@@ -253,17 +253,17 @@
 
     // Calculator live summary panel
     document.getElementById("calc-summary-list").innerHTML = `
-      <div class="summary-row"><span>Baseline Monthly Waste Spend</span><strong class="num">${fmtCurrency(r.base_cost_mo, 2)}</strong></div>
-      <div class="summary-row"><span>Post-Implementation Monthly Spend</span><strong class="num">${fmtCurrency(r.post_cost_mo, 2)}</strong></div>
-      <div class="summary-row highlight"><span>Monthly Net Cost Savings</span><span class="num">${fmtCurrency(r.savings_mo, 2)} / mo</span></div>
-      <div class="summary-row highlight"><span>Annualised Net Cost Savings</span><span class="num">${fmtCurrency(r.savings_yr, 2)} / yr</span></div>
-      <div class="summary-row"><span>Total One-Off Implementation Cost</span><strong class="num">${fmtCurrency(r.total_capex, 2)}</strong></div>
-      <div class="summary-row"><span>Simple Payback Period</span><strong class="num">${Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) + " months" : "N/A"}</strong></div>
-      <div class="summary-row"><span>Year-1 Net Financial Benefit</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.yr1_net, 2)} (${fmtNum(r.yr1_roi_pct, 1)}% ROI)</strong></div>
-      <div class="summary-row"><span>3-Year Cumulative Net Benefit</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.savings_yr * 3 - r.total_capex, 2)}</strong></div>
-      <div class="summary-row"><span>General Waste Diverted</span><strong class="num">${fmtNum(r.div_total, 2)} t/mo (${fmtNum(r.div_total * 12, 2)} t/yr)</strong></div>
-      <div class="summary-row"><span>Site Packaging Recycling Rate</span><strong class="num">${fmtNum(r.base_recycle_rate, 1)}% &rarr; ${fmtNum(r.post_recycle_rate, 1)}%</strong></div>
-      <div class="summary-row"><span>Estimated Lifecycle CO₂e Avoided</span><strong class="num" style="color:#0f766e;">${fmtNum(r.co2_yr, 2)} tCO₂e / year</strong></div>
+      <div class="summary-row"><span>Modelled Baseline Monthly Spend</span><strong class="num">${fmtCurrency(r.base_cost_mo, 2)}</strong></div>
+      <div class="summary-row"><span>Modelled Post-Project Monthly Spend</span><strong class="num">${fmtCurrency(r.post_cost_mo, 2)}</strong></div>
+      <div class="summary-row highlight"><span>Modelled Monthly Net Savings</span><span class="num">${fmtCurrency(r.savings_mo, 2)} / mo</span></div>
+      <div class="summary-row highlight"><span>Modelled Annualised Net Savings</span><span class="num">${fmtCurrency(r.savings_yr, 2)} / yr</span></div>
+      <div class="summary-row"><span>Modelled One-Off Setup Capex</span><strong class="num">${fmtCurrency(r.total_capex, 2)}</strong></div>
+      <div class="summary-row"><span>Modelled Simple Payback Period</span><strong class="num">${Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) + " months" : "N/A"}</strong></div>
+      <div class="summary-row"><span>Modelled Year-1 Net Benefit &amp; ROI</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.yr1_net, 2)} (${fmtNum(r.yr1_roi_pct, 1)}% ROI)</strong></div>
+      <div class="summary-row"><span>Modelled 3-Year Cumulative Net Benefit</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.savings_yr * 3 - r.total_capex, 2)}</strong></div>
+      <div class="summary-row"><span>Modelled General Waste Diverted</span><strong class="num">${fmtNum(r.div_total, 2)} t/mo (${fmtNum(r.div_total * 12, 2)} t/yr)</strong></div>
+      <div class="summary-row"><span>Modelled Packaging Recycling Rate</span><strong class="num">${fmtNum(r.base_recycle_rate, 1)}% &rarr; ${fmtNum(r.post_recycle_rate, 1)}%</strong></div>
+      <div class="summary-row"><span>Modelled Lifecycle CO₂e Avoided</span><strong class="num" style="color:#0f766e;">${fmtNum(r.co2_yr, 2)} tCO₂e / year</strong></div>
     `;
   }
 
@@ -565,18 +565,19 @@
     document.getElementById("btn-export-summary").addEventListener("click", () => {
       const r = computeMetrics(model);
       const rows = [
-        ["Metric", "Value", "Notes"],
-        ["General Waste Reduction (%)", fmtNum(r.gw_reduction_pct, 1) + "%", "2-month steady state target"],
-        ["General Waste Diverted (t/month)", fmtNum(r.div_total, 2), "Chilled RTE + Ambient"],
-        ["General Waste Diverted (t/year)", fmtNum(r.div_total * 12, 2), "Annualised"],
-        ["Baseline Packaging Recycling Rate (%)", fmtNum(r.base_recycle_rate, 1) + "%", "Pre-project"],
-        ["Post-Implementation Recycling Rate (%)", fmtNum(r.post_recycle_rate, 1) + "%", "Month 2+"],
-        ["Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "Editable UK benchmark rates"],
-        ["Annualised Net Cost Savings (GBP)", fmtNum(r.savings_yr, 2), "Editable UK benchmark rates"],
-        ["One-Off Setup Cost (GBP)", fmtNum(r.total_capex, 2), "Bins, signage, liners, toolbox talks"],
-        ["Simple Payback Period (months)", Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 1) : "N/A", "Capex / monthly savings"],
-        ["Year-1 Net Benefit (GBP)", fmtNum(r.yr1_net, 2), fmtNum(r.yr1_roi_pct, 0) + "% Year-1 ROI"],
-        ["Estimated Lifecycle Carbon Saved (tCO2e/year)", fmtNum(r.co2_yr, 2), "Cardboard, LDPE film, paperboard"]
+        ["Category", "Metric", "Value", "Basis / Notes"],
+        ["ACTUAL OUTCOME", "General Waste Packaging Reduction (%)", fmtNum(r.gw_reduction_pct, 1) + "%", "Documented site outcome within 2 months"],
+        ["MODELLED ESTIMATE", "General Waste Diverted (t/month)", fmtNum(r.div_total, 2), "Illustrative UK site profile (Chilled RTE + Ambient)"],
+        ["MODELLED ESTIMATE", "General Waste Diverted (t/year)", fmtNum(r.div_total * 12, 2), "Modelled annualised diversion"],
+        ["MODELLED ESTIMATE", "Baseline Packaging Recycling Rate (%)", fmtNum(r.base_recycle_rate, 1) + "%", "Illustrative baseline"],
+        ["MODELLED ESTIMATE", "Post-Implementation Recycling Rate (%)", fmtNum(r.post_recycle_rate, 1) + "%", "Illustrative Month 2+"],
+        ["MODELLED ESTIMATE", "Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "UK benchmark gate fees (HMRC/WRAP/Letsrecycle)"],
+        ["MODELLED ESTIMATE", "Annualised Net Cost Savings (GBP)", fmtNum(r.savings_yr, 2), "Modelled estimate — editable UK rates"],
+        ["MODELLED ESTIMATE", "One-Off Setup Capex (GBP)", fmtNum(r.total_capex, 2), "Modelled bins, signage, liners, briefing time"],
+        ["MODELLED ESTIMATE", "Simple Payback Period (months)", Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) : "N/A", "Modelled estimate (Capex / monthly savings)"],
+        ["MODELLED ESTIMATE", "Year-1 Net Benefit (GBP)", fmtNum(r.yr1_net, 2), fmtNum(r.yr1_roi_pct, 1) + "% modelled Year-1 ROI"],
+        ["MODELLED ESTIMATE", "3-Year Cumulative Net Benefit (GBP)", fmtNum(r.savings_yr * 3 - r.total_capex, 2), "Modelled 3-year net benefit"],
+        ["MODELLED ESTIMATE", "Lifecycle Carbon Saved (tCO2e/year)", fmtNum(r.co2_yr, 2), "Modelled estimate (DESNZ/DEFRA & WRAP lifecycle basis)"]
       ];
       const csv = rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
       downloadCsv("packaging_waste_sustainability_summary.csv", csv);
