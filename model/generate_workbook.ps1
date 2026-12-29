@@ -140,7 +140,7 @@ function Set-Cell {
 $s1 = @{}
 Set-Cell $s1 1 1 "PACKAGING WASTE SEGREGATION & RECYCLING — UK BENCHMARK COST-SAVINGS MODEL" 1 $null 28
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 1 $c $null 1 }
-Set-Cell $s1 2 1 "Actual Result: ~18% general waste packaging cut in 2 months | Financial, tonnage & carbon outputs below are EDITABLE MODELLED ESTIMATES (Blue = Inputs)" 2 $null 20
+Set-Cell $s1 2 1 "Actual Result: ~18% general waste packaging cut in 2 months | Financial, tonnage & carbon outputs below are HYPOTHETICAL MODELLED SCENARIOS (Mass-Balanced)" 2 $null 20
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 2 $c $null 2 }
 
 Set-Cell $s1 4 1 "1. EXECUTIVE KPI SUMMARY — FIXED ACTUAL SITE OUTCOME (ROW 6) VS. DYNAMIC MODELLED ESTIMATES (ROWS 7–12)" 3 $null 22
@@ -158,13 +158,13 @@ Set-Cell $s1 6 5 "Sustained via SOP" 18
 Set-Cell $s1 6 6 "FIXED ACTUAL RESULT: ~18% packaging general waste cut in 2 months (unaffected by inputs below)" 18
 Set-Cell $s1 6 7 $null 18
 
-# Row 7: Modelled General Waste (Dynamic)
+# Row 7: Modelled General Waste (Dynamic & Mass-Balanced)
 Set-Cell $s1 7 1 "Modelled General Waste Reduction (t/mo) [MODELLED]" 21
 Set-Cell $s1 7 2 $null 8 "B24"
 Set-Cell $s1 7 3 $null 8 "C24"
-Set-Cell $s1 7 4 $null 15 "(C7-B7)/B7"
+Set-Cell $s1 7 4 $null 15 "IF(B7>0,(C7-B7)/B7,0)"
 Set-Cell $s1 7 5 $null 17 "(C7-B7)*12"
-Set-Cell $s1 7 6 "MODELLED ESTIMATE (DYNAMIC): Updates when blue inputs change" 22
+Set-Cell $s1 7 6 "MODELLED ESTIMATE (MASS-BALANCED): Capped by available area general waste" 22
 Set-Cell $s1 7 7 $null 22
 
 # Row 8: Recycled
@@ -178,11 +178,11 @@ Set-Cell $s1 8 7 $null 22
 
 # Row 9: Recycling Rate
 Set-Cell $s1 9 1 "Packaging Recycling Rate (%) [MODELLED ESTIMATE]" 21
-Set-Cell $s1 9 2 $null 10 "B8/B28"
-Set-Cell $s1 9 3 $null 15 "C8/C28"
+Set-Cell $s1 9 2 $null 10 "IF(B28>0,B8/B28,0)"
+Set-Cell $s1 9 3 $null 15 "IF(C28>0,C8/C28,0)"
 Set-Cell $s1 9 4 $null 15 "C9-B9"
 Set-Cell $s1 9 5 $null 10 "C9"
-Set-Cell $s1 9 6 "MODELLED ESTIMATE: % of modelled packaging waste recycled" 22
+Set-Cell $s1 9 6 "MODELLED ESTIMATE: Bounded in [0%, 100%] via conservation of mass" 22
 Set-Cell $s1 9 7 $null 22
 
 # Row 10: Spend & Savings
@@ -191,15 +191,15 @@ Set-Cell $s1 10 2 $null 9 "F28"
 Set-Cell $s1 10 3 $null 9 "G28"
 Set-Cell $s1 10 4 $null 16 "B10-C10"
 Set-Cell $s1 10 5 $null 16 "D10*12"
-Set-Cell $s1 10 6 "MODELLED ESTIMATE: £424.80/mo | £5,097.60/yr (HMRC/WRAP/Letsrecycle)" 22
+Set-Cell $s1 10 6 "MODELLED ESTIMATE: £424.80/mo | £5,097.60/yr (hypothetical commercial rates)" 22
 Set-Cell $s1 10 7 $null 22
 
 # Row 11: Capex & Payback
 Set-Cell $s1 11 1 "Capex / Payback (mo) / Yr-1 ROI [MODELLED ESTIMATE]" 21
 Set-Cell $s1 11 2 $null 9 "'Capex & ROI'!D9"
-Set-Cell $s1 11 3 $null 17 "B11/D10"
+Set-Cell $s1 11 3 $null 17 "IF(D10>0,B11/D10,0)"
 Set-Cell $s1 11 4 $null 16 "E10-B11"
-Set-Cell $s1 11 5 $null 15 "(E10-B11)/B11"
+Set-Cell $s1 11 5 $null 15 "IF(B11>0,(E10-B11)/B11,0)"
 Set-Cell $s1 11 6 "MODELLED ESTIMATE: 3.48 mo payback | £3,617.60 Yr1 net | 244.4% ROI" 22
 Set-Cell $s1 11 7 $null 22
 
@@ -209,7 +209,7 @@ Set-Cell $s1 12 2 0 8
 Set-Cell $s1 12 3 $null 17 "E35"
 Set-Cell $s1 12 4 $null 17 "E35/12"
 Set-Cell $s1 12 5 $null 17 "E35"
-Set-Cell $s1 12 6 "MODELLED ESTIMATE: 27.50 tCO2e/yr (WARM v16 Dec 2023 / WRAP / DESNZ 2024-25)" 22
+Set-Cell $s1 12 6 "MODELLED ESTIMATE: 27.50 tCO2e/yr (hypothetical lifecycle scenario; separate from Scope 3)" 22
 Set-Cell $s1 12 7 $null 22
 
 # Section 2: Editable Inputs (shifted down 1 row: rows 14..20)
@@ -222,10 +222,10 @@ for ($i=0; $i -lt 7; $i++) { Set-Cell $s1 15 ($i+1) $h2[$i] 4 $null 22 }
 Set-Cell $s1 16 1 "General Waste (Black Bin)" 21
 Set-Cell $s1 16 2 8.50 5
 Set-Cell $s1 16 3 5.50 5
-Set-Cell $s1 16 4 $null 8 "-SUM(D17:D19)"
-Set-Cell $s1 16 5 $null 8 "-SUM(E17:E19)"
+Set-Cell $s1 16 4 $null 8 "-MIN(MAX(0,B16),MAX(0,D17)+MAX(0,D18)+MAX(0,D19))"
+Set-Cell $s1 16 5 $null 8 "-MIN(MAX(0,C16),MAX(0,E17)+MAX(0,E18)+MAX(0,E19))"
 Set-Cell $s1 16 6 175 6
-Set-Cell $s1 16 7 "Commercial skip/compactor + UK EfW/Landfill gate fee (HMRC 2024-25 / WRAP 2022/23)" 22
+Set-Cell $s1 16 7 "HYPOTHETICAL ASSUMPTION: All-in commercial rate above £130.75/t Apr 2026 UK Landfill Tax" 22
 
 Set-Cell $s1 17 1 "Clean Cardboard (Blue Bin)" 21
 Set-Cell $s1 17 2 3.50 5
@@ -233,7 +233,7 @@ Set-Cell $s1 17 3 3.00 5
 Set-Cell $s1 17 4 0.65 5
 Set-Cell $s1 17 5 0.55 5
 Set-Cell $s1 17 6 -20 6
-Set-Cell $s1 17 7 "Conservative net rebate (-£20/t) for clean baled OCC (Letsrecycle 2024-25)" 22
+Set-Cell $s1 17 7 "HYPOTHETICAL ASSUMPTION: Net commercial rebate (-£20/t) after haulage/handling" 22
 
 Set-Cell $s1 18 1 "Clean Plastic Film — LDPE (Green Bin)" 21
 Set-Cell $s1 18 2 1.20 5
@@ -241,7 +241,7 @@ Set-Cell $s1 18 3 0.80 5
 Set-Cell $s1 18 4 0.42 5
 Set-Cell $s1 18 5 0.30 5
 Set-Cell $s1 18 6 35 6
-Set-Cell $s1 18 7 "Commercial clean LDPE film collection/processing fee (Letsrecycle 2024-25)" 22
+Set-Cell $s1 18 7 "HYPOTHETICAL ASSUMPTION: Segregated clean LDPE collection/processing charge" 22
 
 Set-Cell $s1 19 1 "Clean Paperboard (Yellow Bin)" 21
 Set-Cell $s1 19 2 1.80 5
@@ -249,7 +249,7 @@ Set-Cell $s1 19 3 0.70 5
 Set-Cell $s1 19 4 0.40 5
 Set-Cell $s1 19 5 0.20 5
 Set-Cell $s1 19 6 25 6
-Set-Cell $s1 19 7 "Clean RTE meal sleeves & ambient jar divider board (Letsrecycle 2024-25)" 22
+Set-Cell $s1 19 7 "HYPOTHETICAL ASSUMPTION: Segregated clean paperboard collection/processing charge" 22
 
 Set-Cell $s1 20 1 "Total Site Packaging Waste" 11
 Set-Cell $s1 20 2 $null 12 "SUM(B16:B19)"
@@ -257,22 +257,33 @@ Set-Cell $s1 20 3 $null 12 "SUM(C16:C19)"
 Set-Cell $s1 20 4 $null 12 "SUM(D16:D19)"
 Set-Cell $s1 20 5 $null 12 "SUM(E16:E19)"
 Set-Cell $s1 20 6 "—" 11
-Set-Cell $s1 20 7 "Chilled RTE = 15.0 t/mo (60%); Ambient = 10.0 t/mo (40%)" 11
+Set-Cell $s1 20 7 $null 11 'IF(OR((MAX(0,D17)+MAX(0,D18)+MAX(0,D19))>MAX(0,B16),(MAX(0,E17)+MAX(0,E18)+MAX(0,E19))>MAX(0,C16)),"ALERT: Excess diversion capped to available General Waste in Section 3","Mass-balance OK: Diverted tonnes within available General Waste")'
 
-# Section 3: Stream Comparison (rows 22..28)
-Set-Cell $s1 22 1 "3. STREAM VOLUME & MONTHLY COST COMPARISON (AUTO-CALCULATED)" 3 $null 22
+# Section 3: Stream Comparison (rows 22..28) — STRICT PER-AREA MASS BALANCE
+Set-Cell $s1 22 1 "3. STREAM VOLUME & MONTHLY COST COMPARISON (MASS-BALANCED & AUTO-CALCULATED)" 3 $null 22
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 22 $c $null 3 }
 
-$h3 = @("Waste Stream", "Baseline (t/mo)", "Post-Project (t/mo)", "Monthly Shift (t/mo)", "UK Rate (£/t)", "Baseline Cost (£/mo)", "Post Cost (£/mo)")
+$h3 = @("Waste Stream", "Baseline (t/mo)", "Post-Project (t/mo)", "Effective Shift (t/mo)", "UK Rate (£/t)", "Baseline Cost (£/mo)", "Post Cost (£/mo)")
 for ($i=0; $i -lt 7; $i++) { Set-Cell $s1 23 ($i+1) $h3[$i] 4 $null 22 }
 
-for ($idx=0; $idx -lt 4; $idx++) {
+# Row 24: General Waste (Effective shift = D16+E16, bounded by available GW in each area)
+Set-Cell $s1 24 1 $null 21 "A16"
+Set-Cell $s1 24 2 $null 8 "MAX(0,B16)+MAX(0,C16)"
+Set-Cell $s1 24 3 $null 8 "B24+D24"
+Set-Cell $s1 24 4 $null 8 "D16+E16"
+Set-Cell $s1 24 5 $null 9 "MAX(0,F16)"
+Set-Cell $s1 24 6 $null 9 "B24*E24"
+Set-Cell $s1 24 7 $null 9 "C24*E24"
+
+# Rows 25..27: Recyclable streams (proportionally capped per area so sum of additions == -D24)
+for ($idx=1; $idx -le 3; $idx++) {
     $srcR = 16 + $idx
     $dstR = 24 + $idx
+    $effShiftFormula = "IF(OR(B16<=0,(MAX(0,D17)+MAX(0,D18)+MAX(0,D19))<=0),0,MAX(0,D$srcR)*MIN(1,MAX(0,B16)/(MAX(0,D17)+MAX(0,D18)+MAX(0,D19))))+IF(OR(C16<=0,(MAX(0,E17)+MAX(0,E18)+MAX(0,E19))<=0),0,MAX(0,E$srcR)*MIN(1,MAX(0,C16)/(MAX(0,E17)+MAX(0,E18)+MAX(0,E19))))"
     Set-Cell $s1 $dstR 1 $null 21 "A$srcR"
-    Set-Cell $s1 $dstR 2 $null 8 "B$srcR+C$srcR"
+    Set-Cell $s1 $dstR 2 $null 8 "MAX(0,B$srcR)+MAX(0,C$srcR)"
     Set-Cell $s1 $dstR 3 $null 8 "B$dstR+D$dstR"
-    Set-Cell $s1 $dstR 4 $null 8 "D$srcR+E$srcR"
+    Set-Cell $s1 $dstR 4 $null 8 $effShiftFormula
     Set-Cell $s1 $dstR 5 $null 9 "F$srcR"
     Set-Cell $s1 $dstR 6 $null 9 "B$dstR*E$dstR"
     Set-Cell $s1 $dstR 7 $null 9 "C$dstR*E$dstR"
@@ -287,34 +298,34 @@ Set-Cell $s1 28 6 $null 13 "SUM(F24:F27)"
 Set-Cell $s1 28 7 $null 13 "SUM(G24:G27)"
 
 # Section 4: Carbon Savings (rows 30..35)
-Set-Cell $s1 30 1 "4. LIFECYCLE CARBON SAVINGS (EDITABLE CONSEQUENTIAL LIFECYCLE FACTORS)" 3 $null 22
+Set-Cell $s1 30 1 "4. HYPOTHETICAL LIFECYCLE CARBON SCENARIO (SEPARATE FROM CORPORATE SCOPE 3 INVENTORY)" 3 $null 22
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 30 $c $null 3 }
 
-$h4 = @("Diverted Material Stream", "Monthly Diverted (t)", "Annual Diverted (t/yr)", "Factor (tCO2e/t)", "Annual CO2e Saved (t)", "Methodology Note", "")
+$h4 = @("Diverted Material Stream", "Effective Diverted (t/mo)", "Annual Diverted (t/yr)", "Hypothetical Factor", "Modelled CO2e (t/yr)", "Assumption Status & Accounting Boundary", "")
 for ($i=0; $i -lt 7; $i++) { Set-Cell $s1 31 ($i+1) $h4[$i] 4 $null 28 }
 
 Set-Cell $s1 32 1 "Clean Cardboard" 21
 Set-Cell $s1 32 2 $null 8 "D25"
 Set-Cell $s1 32 3 $null 8 "B32*12"
 Set-Cell $s1 32 4 0.85 5
-Set-Cell $s1 32 5 $null 17 "C32*D32"
-Set-Cell $s1 32 6 "Consequential lifecycle: avoided disposal + displaced virgin kraft fibre (WARM v16 / WRAP)" 22
+Set-Cell $s1 32 5 $null 17 "C32*MAX(0,D32)"
+Set-Cell $s1 32 6 "HYPOTHETICAL ASSUMPTION: Illustrative lifecycle factor (report outside Scope 3 per GHG Protocol)" 22
 Set-Cell $s1 32 7 $null 22
 
 Set-Cell $s1 33 1 "Clean Plastic Film (LDPE)" 21
 Set-Cell $s1 33 2 $null 8 "D26"
 Set-Cell $s1 33 3 $null 8 "B33*12"
 Set-Cell $s1 33 4 1.10 5
-Set-Cell $s1 33 5 $null 17 "C33*D33"
-Set-Cell $s1 33 6 "Consequential lifecycle: avoided disposal + displaced virgin LDPE resin (WARM v16 / WRAP)" 22
+Set-Cell $s1 33 5 $null 17 "C33*MAX(0,D33)"
+Set-Cell $s1 33 6 "HYPOTHETICAL ASSUMPTION: Illustrative rLDPE vs virgin LCA scenario (note: EPA WARM v16 LDPE = NA)" 22
 Set-Cell $s1 33 7 $null 22
 
 Set-Cell $s1 34 1 "Clean Paperboard" 21
 Set-Cell $s1 34 2 $null 8 "D27"
 Set-Cell $s1 34 3 $null 8 "B34*12"
 Set-Cell $s1 34 4 0.80 5
-Set-Cell $s1 34 5 $null 17 "C34*D34"
-Set-Cell $s1 34 6 "Consequential lifecycle: avoided disposal + displaced virgin boxboard (WARM v16 / WRAP)" 22
+Set-Cell $s1 34 5 $null 17 "C34*MAX(0,D34)"
+Set-Cell $s1 34 6 "HYPOTHETICAL ASSUMPTION: Illustrative boxboard lifecycle factor (report outside Scope 3)" 22
 Set-Cell $s1 34 7 $null 22
 
 Set-Cell $s1 35 1 "Total Modelled Carbon Savings" 11
@@ -322,35 +333,35 @@ Set-Cell $s1 35 2 $null 12 "SUM(B32:B34)"
 Set-Cell $s1 35 3 $null 12 "SUM(C32:C34)"
 Set-Cell $s1 35 4 "—" 11
 Set-Cell $s1 35 5 $null 17 "SUM(E32:E34)"
-Set-Cell $s1 35 6 "MODELLED ESTIMATE — Replace Col D with DESNZ 2024/25 Waste disposal delta for strict Scope 3 Cat 5" 11
+Set-Cell $s1 35 6 "MODELLED ESTIMATE — Replace Col D with UK DESNZ 2026 Waste disposal factors for Scope 3 Cat 5" 11
 Set-Cell $s1 35 7 $null 11
 
 # Section 5: References & Methodology (rows 37..43)
-Set-Cell $s1 37 1 "5. REFERENCES & CALCULATION METHODOLOGY (PUBLICATIONS, YEARS & BOUNDARIES)" 3 $null 22
+Set-Cell $s1 37 1 "5. REFERENCES, 2026 UK STATUTORY BENCHMARKS & ASSUMPTION LIMITATIONS" 3 $null 22
 for ($c=2; $c -le 7; $c++) { Set-Cell $s1 37 $c $null 3 }
 
-Set-Cell $s1 38 1 "DESNZ / DEFRA GHG Factors (2024–2025)" 21
-Set-Cell $s1 38 2 "Greenhouse gas reporting: conversion factors 2024 (Jun 2024; updated 2025), Waste disposal tab — Direct Scope 3 Cat 5 treatment factors (gov.uk/government/collections/government-conversion-factors-for-company-reporting)." 22
+Set-Cell $s1 38 1 "HMRC UK Landfill Tax (2024–2027)" 21
+Set-Cell $s1 38 2 "VERIFIED STATUTORY: Standard rate £103.70/t (Apr 2024), £126.15/t (Apr 2025), and £130.75/t from 1 April 2026 in England & NI (gov.uk/guidance/landfill-tax-rates)." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 38 $c $null 22 }
 
-Set-Cell $s1 39 1 "US EPA WARM v16 (December 2023)" 21
-Set-Cell $s1 39 2 "Waste Reduction Model (WARM) v16 (Dec 2023) — Consequential lifecycle methodology: (Baseline Disposal - Recycling Sorting) + Displaced Virgin Production Credit (epa.gov/warm)." 22
+Set-Cell $s1 39 1 "UK DESNZ GHG Factors (2026)" 21
+Set-Cell $s1 39 2 "Greenhouse gas reporting: conversion factors 2026 (ghg-conversion-factors-2026-full-set.xlsx), Waste disposal tab — Official UK Scope 3 Cat 5 inventory factors (gov.uk)." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 39 $c $null 22 }
 
-Set-Cell $s1 40 1 "WRAP Lifecycle Guidance (2023–2024)" 21
-Set-Cell $s1 40 2 "Carbon WARM / Resource Efficiency & Material Lifecycle Guidance (2023–2024) — UK packaging lifecycle carbon avoidance framework (wrap.ngo)." 22
+Set-Cell $s1 40 1 "GHG Protocol Scope 3 Standard" 21
+Set-Cell $s1 40 2 "WRI/WBCSD Corporate Value Chain (Scope 3) Standard (Cat 5) — Avoided virgin-production credits from recycling must be reported separately outside Scope 1/2/3 inventories (ghgprotocol.org)." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 40 $c $null 22 }
 
-Set-Cell $s1 41 1 "HMRC Landfill Tax Rates (2024–2025)" 21
-Set-Cell $s1 41 2 "UK standard Landfill Tax: £103.70/t from 1 Apr 2024; £126.15/t from 1 Apr 2025 — statutory floor for commercial general waste fees (gov.uk/guidance/landfill-tax-rates)." 22
+Set-Cell $s1 41 1 "Lifecycle Carbon Limitations" 21
+Set-Cell $s1 41 2 "EPA WARM v16 (Dec 2023) lists LDPE/LLDPE recycling factors as unavailable ('NA'). Default 0.85/1.10/0.80 tCO2e/t values are hypothetical scenario assumptions, not statutory benchmarks." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 41 $c $null 22 }
 
-Set-Cell $s1 42 1 "WRAP Gate Fees Report 2022/23 (2023)" 21
-Set-Cell $s1 42 2 "Comparing the Cost of Alternative Waste Treatment Options: Gate Fees Report 2022/23 (published 2023) — UK median EfW, landfill & MRF gate fees (wrap.ngo)." 22
+Set-Cell $s1 42 1 "WRAP UK Gate Fees Surveys" 21
+Set-Cell $s1 42 2 "Comparing the Cost of Alternative Waste Treatment Options (wrap.ngo) — Supports general cost methodology, but reports local authority treatment contracts rather than private site collection quotes." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 42 $c $null 22 }
 
-Set-Cell $s1 43 1 "Letsrecycle Price Guides (2024–2025)" 21
-Set-Cell $s1 43 2 "UK Recovered Paper & Plastics Monthly Price Guides (2024–2025) — Indicative commercial pricing for baled OCC cardboard, paperboard & clean LDPE film (letsrecycle.com/prices)." 22
+Set-Cell $s1 43 1 "Letsrecycle Price Guides" 21
+Set-Cell $s1 43 2 "UK Recovered Paper & Plastics Price Guides (letsrecycle.com/prices) — Reports recovered commodity market prices, not net site collection charges/rebates after transport & handling." 22
 for ($c=3; $c -le 7; $c++) { Set-Cell $s1 43 $c $null 22 }
 
 $s1Merges = @("A1:G1","A2:G2","A4:G4","F5:G5","F6:G6","F7:G7","F8:G8","F9:G9","F10:G10","F11:G11","F12:G12","A14:G14","A22:G22","A30:G30","F31:G31","F32:G32","F33:G33","F34:G34","F35:G35","A37:G37","B38:G38","B39:G39","B40:G40","B41:G41","B42:G42","B43:G43")
@@ -378,7 +389,7 @@ for ($w=0; $w -lt 12; $w++) {
     Set-Cell $s2 $r 5 $null 8 "('Dashboard & Assumptions'!`$B`$25+'Dashboard & Assumptions'!`$D`$25*C$r)*12/52"
     Set-Cell $s2 $r 6 $null 8 "('Dashboard & Assumptions'!`$B`$26+'Dashboard & Assumptions'!`$D`$26*C$r)*12/52"
     Set-Cell $s2 $r 7 $null 8 "('Dashboard & Assumptions'!`$B`$27+'Dashboard & Assumptions'!`$D`$27*C$r)*12/52"
-    Set-Cell $s2 $r 8 $null 10 "SUM(E$($r):G$($r))/SUM(D$($r):G$($r))"
+    Set-Cell $s2 $r 8 $null 10 "IF(SUM(D$($r):G$($r))>0,SUM(E$($r):G$($r))/SUM(D$($r):G$($r)),0)"
     Set-Cell $s2 $r 9 $null 9 "D$r*'Dashboard & Assumptions'!`$E`$24+E$r*'Dashboard & Assumptions'!`$E`$25+F$r*'Dashboard & Assumptions'!`$E`$26+G$r*'Dashboard & Assumptions'!`$E`$27"
     Set-Cell $s2 $r 10 $null 9 "`$I`$5-I$r"
 }
@@ -390,7 +401,7 @@ Set-Cell $s2 17 4 $null 12 "SUM(D5:D16)"
 Set-Cell $s2 17 5 $null 12 "SUM(E5:E16)"
 Set-Cell $s2 17 6 $null 12 "SUM(F5:F16)"
 Set-Cell $s2 17 7 $null 12 "SUM(G5:G16)"
-Set-Cell $s2 17 8 $null 14 "SUM(E17:G17)/SUM(D17:G17)"
+Set-Cell $s2 17 8 $null 14 "IF(SUM(D17:G17)>0,SUM(E17:G17)/SUM(D17:G17),0)"
 Set-Cell $s2 17 9 $null 13 "SUM(I5:I16)"
 Set-Cell $s2 17 10 $null 16 "SUM(J5:J16)"
 
@@ -419,12 +430,12 @@ Set-Cell $s2 19 10 $null 16 "AVERAGE(J15:J16)"
 Set-Cell $s2 20 1 "General Waste Change (%)" 11
 Set-Cell $s2 20 2 "Baseline vs Month 2" 11
 Set-Cell $s2 20 3 "—" 11
-Set-Cell $s2 20 4 $null 15 "(D19-D18)/D18"
-Set-Cell $s2 20 5 $null 14 "(E19-E18)/E18"
-Set-Cell $s2 20 6 $null 14 "(F19-F18)/F18"
-Set-Cell $s2 20 7 $null 14 "(G19-G18)/G18"
+Set-Cell $s2 20 4 $null 15 "IF(D18>0,(D19-D18)/D18,0)"
+Set-Cell $s2 20 5 $null 14 "IF(E18>0,(E19-E18)/E18,0)"
+Set-Cell $s2 20 6 $null 14 "IF(F18>0,(F19-F18)/F18,0)"
+Set-Cell $s2 20 7 $null 14 "IF(G18>0,(G19-G18)/G18,0)"
 Set-Cell $s2 20 8 $null 15 "H19-H18"
-Set-Cell $s2 20 9 $null 14 "(I19-I18)/I18"
+Set-Cell $s2 20 9 $null 14 "IF(I18>0,(I19-I18)/I18,0)"
 Set-Cell $s2 20 10 $null 16 "J19*52"
 
 $sheet2Xml = Build-SheetXml -RowsMap $s2 -ColWidths @(24, 24, 15, 17, 15, 15, 15, 15, 17, 19) -Merges @("A1:J1","A2:J2") -FreezeRef "A5"
@@ -547,7 +558,7 @@ Set-Cell $s4 13 4 $null 16 "'Dashboard & Assumptions'!E10"
 Set-Cell $s4 13 5 "MODELLED ESTIMATE — £5,097.60/yr at UK benchmark rates" 22
 
 Set-Cell $s4 14 1 "Modelled Simple Payback Period (Months)" 21
-Set-Cell $s4 14 4 $null 17 "D9/D12"
+Set-Cell $s4 14 4 $null 17 "IF(D12>0,D9/D12,0)"
 Set-Cell $s4 14 5 "MODELLED ESTIMATE — 3.48 months (setup capex / monthly savings)" 22
 
 Set-Cell $s4 15 1 "Modelled Year-1 Net Financial Benefit (£)" 21
@@ -555,7 +566,7 @@ Set-Cell $s4 15 4 $null 16 "D13-D9"
 Set-Cell $s4 15 5 "MODELLED ESTIMATE — annualised savings less setup capex" 22
 
 Set-Cell $s4 16 1 "Modelled Year-1 Return on Investment (ROI %)" 21
-Set-Cell $s4 16 4 $null 15 "D15/D9"
+Set-Cell $s4 16 4 $null 15 "IF(D9>0,D15/D9,0)"
 Set-Cell $s4 16 5 "MODELLED ESTIMATE — 244.43% Year-1 ROI on £1,480 setup" 22
 
 Set-Cell $s4 17 1 "Modelled 3-Year Cumulative Net Benefit (£)" 11

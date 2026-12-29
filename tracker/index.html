@@ -14,7 +14,7 @@
         <p>Chilled Ready-to-Eat Meal Lines &amp; Ambient Product Lines (Sauces, Chutneys &amp; Marinades) &middot; Portfolio Example SOP-ENV-014</p>
       </div>
       <div class="topbar-actions">
-        <span class="pill pill-benchmark"><span class="pill-dot"></span> Actual Result (-18%) + Modelled UK Estimates</span>
+        <span class="pill pill-benchmark"><span class="pill-dot"></span> Actual Result (-18%) + Modelled Scenario</span>
         <button class="btn btn-ghost" id="btn-export-summary" type="button">Export Summary CSV</button>
         <button class="btn btn-ghost" id="btn-print" type="button">Print / Save PDF</button>
       </div>
@@ -24,7 +24,7 @@
   <nav class="nav-wrap" aria-label="Primary sections">
     <div class="nav-tabs">
       <button class="tab-btn active" data-tab="dashboard" type="button">Executive Dashboard</button>
-      <button class="tab-btn" data-tab="calculator" type="button">UK Benchmark &amp; ROI Calculator</button>
+      <button class="tab-btn" data-tab="calculator" type="button">Scenario &amp; ROI Calculator</button>
       <button class="tab-btn" data-tab="audit" type="button">Weekly Contamination Audit</button>
       <button class="tab-btn" data-tab="sop" type="button">End-of-Line Sorting &amp; SOP Guide</button>
     </div>
@@ -55,13 +55,19 @@
         </div>
       </div>
 
+      <!-- MASS-BALANCE / INPUT VALIDATION ALERT (SHOWN WHEN INPUTS EXCEED PHYSICAL LIMITS) -->
+      <div class="validation-alert" id="dashboard-validation-alert" role="alert" hidden>
+        <div id="dashboard-validation-msg"></div>
+        <button class="btn btn-outline btn-sm no-print" id="btn-clamp-dashboard" type="button">Clamp Inputs to Available General Waste</button>
+      </div>
+
       <!-- DYNAMIC MODELLED ESTIMATES SECTION -->
       <div class="modelled-section-head">
         <div class="modelled-section-title">
-          <span class="tag-modelled">Illustrative UK Scenario</span>
-          <span>Modelled Financial, Diversion &amp; Carbon Estimates (Updates Live When Assumptions Change)</span>
+          <span class="tag-modelled">Hypothetical UK Scenario</span>
+          <span>Modelled Financial, Diversion &amp; Carbon Estimates (Mass-Balanced &middot; Updates Live)</span>
         </div>
-        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Adjust Model Inputs &amp; View References &rarr;</button>
+        <button class="btn btn-outline btn-sm no-print" id="btn-go-calc" type="button">Adjust Model Inputs &amp; View References &rarr;</button>
       </div>
 
       <div class="kpi-grid-5">
@@ -112,7 +118,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Modelled 12-Week Implementation Trend (Illustrative Scenario)</h2>
-              <p class="card-subtitle">Modelled weekly packaging tonnes calibrated to the actual -18% reduction by Month 2</p>
+              <p class="card-subtitle">Modelled weekly packaging tonnes calibrated to the scenario reduction by Month 2</p>
             </div>
           </div>
           <div class="chart-box" id="chart-trend"></div>
@@ -126,7 +132,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Modelled Packaging Stream Shift (Illustrative Scenario)</h2>
+              <h2 class="card-title">Modelled Packaging Stream Shift (Mass-Balanced)</h2>
               <p class="card-subtitle">Modelled monthly tonnes by waste stream across Chilled RTE &amp; Ambient lines</p>
             </div>
           </div>
@@ -141,8 +147,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Production Area &amp; Material Stream Breakdown</h2>
-            <p class="card-subtitle">Monthly and annualised impact across Chilled Ready-to-Eat Meal Lines and Ambient Lines (Sauces, Chutneys &amp; Marinades)</p>
+            <h2 class="card-title">Modelled Material Stream Breakdown (Mass-Conserved)</h2>
+            <p class="card-subtitle">Total post-implementation packaging equals baseline packaging across every valid or capped scenario</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -152,7 +158,7 @@
                 <th>Waste Stream / Bin</th>
                 <th class="right">Baseline (t/mo)</th>
                 <th class="right">Post-Project (t/mo)</th>
-                <th class="right">Monthly Shift</th>
+                <th class="right">Effective Shift</th>
                 <th class="right">Annual Shift</th>
                 <th class="right">Rate (£/t)</th>
                 <th class="right">Annual Cost Impact (£)</th>
@@ -166,8 +172,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Area Comparison: Chilled RTE vs. Ambient Lines</h2>
-            <p class="card-subtitle">Line-group diversion performance and general waste reduction achieved by Month 2</p>
+            <h2 class="card-title">Modelled Area Comparison: Chilled RTE vs. Ambient Lines</h2>
+            <p class="card-subtitle">Each production area's effective diversion is bounded by its own available general waste</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -178,7 +184,7 @@
                 <th class="right">Total Packaging (t/mo)</th>
                 <th class="right">Baseline General Waste</th>
                 <th class="right">Post General Waste</th>
-                <th class="right">Diverted (t/mo)</th>
+                <th class="right">Effective Diverted</th>
                 <th class="right">General Waste Cut</th>
                 <th class="right">New Recycling Rate</th>
               </tr>
@@ -191,42 +197,47 @@
 
     <!-- TAB 2: CALCULATOR -->
     <section id="tab-calculator" class="tab-panel">
+      <div class="validation-alert" id="calc-validation-alert" role="alert" hidden>
+        <div id="calc-validation-msg"></div>
+        <button class="btn btn-outline btn-sm" id="btn-clamp-calc" type="button">Clamp Inputs to Available General Waste</button>
+      </div>
+
       <div class="grid-calc">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Site Inputs &amp; UK Benchmark Assumptions</h2>
-              <p class="card-subtitle">Blue fields are editable — all KPIs, charts, and ROI calculations update automatically and save in your browser.</p>
+              <h2 class="card-title">Site Inputs &amp; Hypothetical UK Scenario Assumptions</h2>
+              <p class="card-subtitle">Blue fields are editable. Mass-balance validation prevents diverting more material than available general waste in each area.</p>
             </div>
-            <button class="btn btn-outline btn-sm" id="btn-reset-defaults" type="button">Reset to 18% UK Benchmark</button>
+            <button class="btn btn-outline btn-sm" id="btn-reset-defaults" type="button">Reset to Default 18% Scenario</button>
           </div>
 
           <div class="range-wrap">
             <div class="range-header">
-              <span>Target General Waste Reduction (%)</span>
+              <span>Scenario General Waste Reduction (%)</span>
               <span class="num" id="slider-pct-label">18.0%</span>
             </div>
-            <input type="range" id="input-reduction-slider" min="5" max="40" step="0.5" value="18" />
-            <small style="color:var(--text-muted);">Drag to model scenarios (proportionally scales Cardboard, Film, and Paperboard diversion) or edit individual stream tonnages below.</small>
+            <input type="range" id="input-reduction-slider" min="0" max="100" step="0.5" value="18" />
+            <small id="slider-helper-text" style="color:var(--text-muted);">Drag to scale diversion proportionally within each area's available general waste (0%–100%).</small>
           </div>
 
           <div class="form-section-title">1. Baseline Monthly Volumes — Chilled RTE Meal Lines (t/month)</div>
           <div class="input-grid">
             <div class="field">
               <label for="in-c-gw">Chilled General Waste (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-c-gw" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-c-gw" />
             </div>
             <div class="field">
               <label for="in-c-cb">Chilled Clean Cardboard (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-c-cb" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-c-cb" />
             </div>
             <div class="field">
               <label for="in-c-fl">Chilled Clean Plastic Film (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-c-fl" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-c-fl" />
             </div>
             <div class="field">
               <label for="in-c-pb">Chilled Clean Paperboard (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-c-pb" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-c-pb" />
             </div>
           </div>
 
@@ -234,27 +245,28 @@
           <div class="input-grid">
             <div class="field">
               <label for="in-a-gw">Ambient General Waste (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-a-gw" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-a-gw" />
             </div>
             <div class="field">
               <label for="in-a-cb">Ambient Clean Cardboard (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-a-cb" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-a-cb" />
             </div>
             <div class="field">
               <label for="in-a-fl">Ambient Clean Plastic Film (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-a-fl" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-a-fl" />
             </div>
             <div class="field">
               <label for="in-a-pb">Ambient Clean Paperboard (t/mo)</label>
-              <input type="number" step="0.1" min="0" id="in-a-pb" />
+              <input type="number" step="0.1" min="0" max="10000" id="in-a-pb" />
             </div>
           </div>
 
-          <div class="form-section-title">3. Monthly Diversion Achieved From General Waste (t/month)</div>
+          <div class="form-section-title">3. Monthly Diversion From General Waste (t/month &middot; Bounded by Area General Waste)</div>
           <div class="input-grid-3">
             <div class="field">
               <label for="in-div-c-cb">Chilled Cardboard (+t/mo)</label>
               <input type="number" step="0.01" min="0" id="in-div-c-cb" />
+              <span class="field-hint num" id="hint-div-c">Chilled cap: 8.50 t/mo</span>
             </div>
             <div class="field">
               <label for="in-div-c-fl">Chilled Film (+t/mo)</label>
@@ -267,6 +279,7 @@
             <div class="field">
               <label for="in-div-a-cb">Ambient Cardboard (+t/mo)</label>
               <input type="number" step="0.01" min="0" id="in-div-a-cb" />
+              <span class="field-hint num" id="hint-div-a">Ambient cap: 5.50 t/mo</span>
             </div>
             <div class="field">
               <label for="in-div-a-fl">Ambient Film (+t/mo)</label>
@@ -278,67 +291,67 @@
             </div>
           </div>
 
-          <div class="form-section-title">4. UK Commercial Gate Fees &amp; Recycling Rebates (£/tonne)</div>
+          <div class="form-section-title">4. Hypothetical Commercial Disposal &amp; Recycling Net Rates (£/tonne)</div>
           <div class="input-grid">
             <div class="field">
               <label for="in-rate-gw">General Waste Disposal (£/t)</label>
-              <input type="number" step="1" id="in-rate-gw" />
+              <input type="number" step="1" min="0" max="5000" id="in-rate-gw" />
             </div>
             <div class="field">
               <label for="in-rate-cb">Clean Cardboard (£/t, negative = rebate)</label>
-              <input type="number" step="1" id="in-rate-cb" />
+              <input type="number" step="1" min="-2000" max="5000" id="in-rate-cb" />
             </div>
             <div class="field">
               <label for="in-rate-fl">Clean Plastic Film LDPE (£/t)</label>
-              <input type="number" step="1" id="in-rate-fl" />
+              <input type="number" step="1" min="-2000" max="5000" id="in-rate-fl" />
             </div>
             <div class="field">
               <label for="in-rate-pb">Clean Paperboard (£/t)</label>
-              <input type="number" step="1" id="in-rate-pb" />
+              <input type="number" step="1" min="-2000" max="5000" id="in-rate-pb" />
             </div>
           </div>
 
-          <div class="form-section-title">5. One-Off Implementation Costs (£) &amp; Carbon Factors (tCO₂e/t)</div>
+          <div class="form-section-title">5. Hypothetical Setup Costs (£) &amp; Lifecycle Carbon Factors (tCO₂e/t)</div>
           <div class="input-grid">
             <div class="field">
               <label for="in-capex-bins">Colour-Coded End-of-Line Bins (£)</label>
-              <input type="number" step="10" min="0" id="in-capex-bins" />
+              <input type="number" step="10" min="0" max="500000" id="in-capex-bins" />
             </div>
             <div class="field">
               <label for="in-capex-signs">Wipe-Clean Signage &amp; Floor Labels (£)</label>
-              <input type="number" step="10" min="0" id="in-capex-signs" />
+              <input type="number" step="10" min="0" max="500000" id="in-capex-signs" />
             </div>
             <div class="field">
               <label for="in-capex-liners">Initial Colour-Coded Liners (£)</label>
-              <input type="number" step="10" min="0" id="in-capex-liners" />
+              <input type="number" step="10" min="0" max="500000" id="in-capex-liners" />
             </div>
             <div class="field">
               <label for="in-capex-train">Toolbox Talks &amp; SOP Rollout (£)</label>
-              <input type="number" step="10" min="0" id="in-capex-train" />
+              <input type="number" step="10" min="0" max="500000" id="in-capex-train" />
             </div>
           </div>
           <div class="input-grid-3" style="margin-top:12px;">
             <div class="field">
               <label for="in-co2-cb">Cardboard CO₂e Factor (t/t)</label>
-              <input type="number" step="0.05" min="0" id="in-co2-cb" />
+              <input type="number" step="0.05" min="0" max="20" id="in-co2-cb" />
             </div>
             <div class="field">
               <label for="in-co2-fl">Plastic Film CO₂e Factor (t/t)</label>
-              <input type="number" step="0.05" min="0" id="in-co2-fl" />
+              <input type="number" step="0.05" min="0" max="20" id="in-co2-fl" />
             </div>
             <div class="field">
               <label for="in-co2-pb">Paperboard CO₂e Factor (t/t)</label>
-              <input type="number" step="0.05" min="0" id="in-co2-pb" />
+              <input type="number" step="0.05" min="0" max="20" id="in-co2-pb" />
             </div>
           </div>
         </div>
 
-        <div class="card" style="position:sticky; top:70px;">
+        <div class="card card-sticky">
           <div class="card-header">
             <div>
               <span class="tag-modelled" style="margin-bottom:6px;">Modelled Estimates</span>
-              <h2 class="card-title">Live Financial &amp; Environmental Summary</h2>
-              <p class="card-subtitle">Modelled outputs recalculated instantaneously from editable inputs</p>
+              <h2 class="card-title">Live Mass-Balanced Financial &amp; Carbon Summary</h2>
+              <p class="card-subtitle">Modelled outputs recalculated instantaneously from validated inputs</p>
             </div>
           </div>
           <div class="summary-list" id="calc-summary-list"></div>
@@ -348,24 +361,62 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">References &amp; Calculation Methodology (Cost Assumptions &amp; Carbon Conversion Factors)</h2>
-            <p class="card-subtitle">Specific publications, release years, and accounting boundaries underpinning all editable UK defaults</p>
+            <h2 class="card-title">Assumption Classification, 2026 UK Statutory Benchmarks &amp; Carbon Methodology</h2>
+            <p class="card-subtitle">Transparent distinction between verified statutory figures and hypothetical scenario inputs</p>
           </div>
         </div>
 
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter / Reference</th>
+                <th class="right">Value</th>
+                <th>Verification Status</th>
+                <th>Basis &amp; Limitation Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>UK Standard Landfill Tax (2024/25 &rarr; 2025/26 &rarr; 2026/27)</strong></td>
+                <td class="right num">£103.70 &rarr; £126.15 &rarr; <strong>£130.75/t</strong></td>
+                <td><span class="tag-verified">Verified Statutory</span></td>
+                <td>HMRC / GOV.UK standard rate in England &amp; Northern Ireland (£130.75/t effective <strong>1 April 2026</strong>; lower inert rate £8.65/t).</td>
+              </tr>
+              <tr>
+                <td><strong>General Waste Disposal Cost</strong></td>
+                <td class="right num">£175.00/t</td>
+                <td><span class="tag-hypothetical">Hypothetical Assumption</span></td>
+                <td>Illustrative commercial all-in skip/compactor + treatment rate above the £130.75/t tax floor. Replace with actual site contractor quotes.</td>
+              </tr>
+              <tr>
+                <td><strong>Cardboard Rebate (-£20/t), LDPE Film (£35/t) &amp; Paperboard (£25/t)</strong></td>
+                <td class="right num">-£20 / £35 / £25 per t</td>
+                <td><span class="tag-hypothetical">Hypothetical Assumption</span></td>
+                <td>Illustrative net commercial charges/rebates after haulage &amp; handling — not established directly by local-authority WRAP surveys or ex-works Letsrecycle prices.</td>
+              </tr>
+              <tr>
+                <td><strong>Lifecycle Carbon Factors (Cardboard 0.85, LDPE 1.10, Paperboard 0.80)</strong></td>
+                <td class="right num">0.85 / 1.10 / 0.80 tCO₂e/t</td>
+                <td><span class="tag-hypothetical">Hypothetical Assumption</span></td>
+                <td>Illustrative product-level lifecycle avoided-emission scenario values (reported outside corporate Scope 3 inventories per GHG Protocol).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="methodology-box">
-          <strong>Carbon Calculation Methodology (Consequential Lifecycle vs. Scope 3 Category 5):</strong><br />
-          <code>Modelled Annual CO₂e Saved = &Sigma; (Annual Tonnes Diverted<sub>stream</sub> &times; Net Avoided Emission Factor<sub>stream</sub>)</code><br />
-          Default editable factors (<strong>0.85 tCO₂e/t</strong> clean cardboard, <strong>1.10 tCO₂e/t</strong> clean LDPE film, <strong>0.80 tCO₂e/t</strong> clean paperboard) represent conservative <strong>full lifecycle avoided emissions</strong> (avoided residual disposal + displacement of virgin fibre/polymer production minus recycling sorting/transport), giving <code>(14.40 &times; 0.85) + (8.64 &times; 1.10) + (7.20 &times; 0.80) = 27.50 tCO₂e/yr</code>.
-          For strict <strong>GHG Protocol Scope 3 Category 5 (Waste Generated in Operations)</strong> disclosures excluding upstream virgin material displacement, replace the three factors above with the exact <strong>DESNZ/DEFRA 2024/2025</strong> direct treatment delta (<code>Baseline Disposal Factor &minus; Closed-Loop Recycling Factor</code>) for your site's confirmed route (Energy-from-Waste vs. landfill).
+          <strong>Carbon Accounting Boundary (Corporate Scope 3 Category 5 vs. Separate Avoided Lifecycle Estimates):</strong><br />
+          <code>Modelled Lifecycle CO₂e Avoided = &Sigma; (Effective Annual Tonnes Diverted<sub>stream</sub> &times; Hypothetical Lifecycle Factor<sub>stream</sub>)</code><br />
+          1. <strong>Corporate Inventory Reporting (UK DESNZ 2026):</strong> Under the <strong>UK Government Greenhouse Gas Conversion Factors for Company Reporting (2026)</strong> (<code>ghg-conversion-factors-2026-full-set.xlsx</code>, <em>Waste disposal</em> tab, Scope 3 Category 5), recycling and EfW emission factors reflect only collection, sorting, and transport to the recovery facility (e.g., ~4.65 kgCO₂e/t for paper/plastics recycling transport), while traditional paper/board landfilling carries high methane emissions (&gt;1,000 kgCO₂e/t).<br />
+          2. <strong>Separate Lifecycle Avoided Emissions:</strong> Per the <strong>GHG Protocol Corporate Value Chain (Scope 3) Standard</strong>, avoided virgin-production credits from recycling must be reported <em>separately</em> outside the corporate Scope 1/2/3 inventory. Note also that <strong>US EPA WARM v16 (Dec 2023)</strong> lists LDPE/LLDPE recycling factors as unavailable (<code>"NA"</code>); therefore, the default 0.85 / 1.10 / 0.80 tCO₂e/t values here are <strong>hypothetical illustrative lifecycle assumptions</strong> (informed directionally by corrugated fibre studies and virgin-vs.-rLDPE resin LCA profiles), and users conducting formal reporting should enter the exact <strong>UK DESNZ 2026</strong> factor delta for their verified baseline waste route.
         </div>
 
         <ul class="ref-list">
-          <li><strong>Carbon — UK Direct Waste-Treatment Factors:</strong> UK Department for Energy Security and Net Zero (DESNZ) &amp; DEFRA, <em>Greenhouse gas reporting: conversion factors 2024</em> (published June 2024; updated annually including 2025 release), <em>Waste disposal</em> tab (closed-loop recycling, combustion/EfW, and landfill treatment factors). <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener noreferrer">gov.uk/government/collections/government-conversion-factors-for-company-reporting</a></li>
-          <li><strong>Carbon — Consequential Lifecycle Avoided-Emissions Methodology:</strong> US Environmental Protection Agency (EPA), <em>Waste Reduction Model (WARM) v16</em> (December 2023; corrugated containers, paperboard &amp; LDPE lifecycle factors) and WRAP (UK), <em>Carbon WARM / Resource Efficiency &amp; Material Lifecycle Guidance</em> (2023–2024). <a href="https://www.epa.gov/warm" target="_blank" rel="noopener noreferrer">epa.gov/warm</a> &middot; <a href="https://wrap.ngo" target="_blank" rel="noopener noreferrer">wrap.ngo</a></li>
-          <li><strong>Cost — UK Statutory Landfill Tax Floor (General Waste £175/t modelled):</strong> HM Revenue &amp; Customs (HMRC), <em>Landfill Tax rates</em> (2024–2025 statutory rates: £103.70/t from 1 April 2024; £126.15/t from 1 April 2025), combined with commercial compactor/skip haulage and gate fees. <a href="https://www.gov.uk/guidance/landfill-tax-rates" target="_blank" rel="noopener noreferrer">gov.uk/guidance/landfill-tax-rates</a></li>
-          <li><strong>Cost — UK Commercial Treatment Gate Fees:</strong> WRAP, <em>Comparing the Cost of Alternative Waste Treatment Options: Gate Fees Report 2022/23</em> (published 2023) — UK median commercial gate fees for Energy-from-Waste (EfW), landfill (gate fee + Landfill Tax), and Materials Recovery Facilities (MRFs). <a href="https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report" target="_blank" rel="noopener noreferrer">wrap.ngo Gate Fees Report</a></li>
-          <li><strong>Cost — UK Recycling Rebates &amp; Segregated Collection (Cardboard -£20/t, LDPE Film £35/t, Paperboard £25/t):</strong> Letsrecycle.com, <em>UK Recovered Paper &amp; Plastics Monthly Price Guides</em> (2024–2025) — conservative commercial pricing benchmarks for baled Old Corrugated Cardboard (OCC), mixed board, and clean LDPE film (98/2 &amp; 90/10 grades). <a href="https://www.letsrecycle.com/prices/" target="_blank" rel="noopener noreferrer">letsrecycle.com/prices</a></li>
+          <li><strong>UK Landfill Tax (2024–2027):</strong> HM Revenue &amp; Customs (HMRC), <em>Landfill Tax rates</em> (GOV.UK) — Standard rate £103.70/t (Apr 2024), £126.15/t (Apr 2025), and <strong>£130.75/t from 1 April 2026</strong>. <a href="https://www.gov.uk/guidance/landfill-tax-rates" target="_blank" rel="noopener noreferrer">gov.uk/guidance/landfill-tax-rates</a></li>
+          <li><strong>UK Corporate GHG Conversion Factors (2026):</strong> Department for Energy Security and Net Zero (DESNZ), <em>Greenhouse gas reporting: conversion factors 2026</em>, <em>Waste disposal</em> tab (Scope 3 Category 5). <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener noreferrer">gov.uk/government/collections/government-conversion-factors-for-company-reporting</a></li>
+          <li><strong>GHG Protocol Scope 3 Inventory Boundary:</strong> WRI / WBCSD, <em>Corporate Value Chain (Scope 3) Accounting and Reporting Standard</em> (Category 5: Waste Generated in Operations — separate reporting of avoided recycling credits). <a href="https://ghgprotocol.org/corporate-value-chain-scope-3-standard" target="_blank" rel="noopener noreferrer">ghgprotocol.org</a></li>
+          <li><strong>Waste Treatment &amp; Commodity Context (Methodology Context Only):</strong> WRAP, <em>UK Gate Fees Report</em> (local authority EfW, MRF &amp; landfill treatment cost structure, <a href="https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report" target="_blank" rel="noopener noreferrer">wrap.ngo</a>) and Letsrecycle.com, <em>UK Recovered Paper &amp; Plastics Price Guides</em> (indicative recovered commodity market prices prior to site haulage/handling, <a href="https://www.letsrecycle.com/prices/" target="_blank" rel="noopener noreferrer">letsrecycle.com/prices</a>).</li>
         </ul>
       </div>
     </section>
@@ -381,7 +432,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Overall Pass Rate</div>
           <div class="kpi-value positive num" id="audit-pass-rate">0%</div>
-          <div class="kpi-sub">Target: &ge; 90% clean bins</div>
+          <div class="kpi-sub" id="audit-pass-sub">Target: &ge; 90% clean bins</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Minor Contamination</div>
@@ -391,7 +442,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Severe Fail Rate</div>
           <div class="kpi-value num" id="audit-fail-rate">0%</div>
-          <div class="kpi-sub">Target: &lt; 5% (food/PPE in bin)</div>
+          <div class="kpi-sub" id="audit-fail-sub">Target: &lt; 5% (food/PPE in bin)</div>
         </div>
       </div>
 
@@ -399,34 +450,33 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Log Weekly Recycling Bin Contamination Check</h2>
-            <p class="card-subtitle">Routine compliance check per SOP-ENV-014 — saves automatically to browser storage</p>
+            <p class="card-subtitle">Validated compliance check per Example SOP-ENV-014 — line choices match selected area; failed/minor checks require observations and corrective actions.</p>
           </div>
         </div>
-        <form id="audit-form">
+
+        <div class="validation-alert error" id="audit-form-error" role="alert" hidden>
+          <div id="audit-form-error-msg"></div>
+        </div>
+
+        <form id="audit-form" novalidate>
           <div class="input-grid-3">
             <div class="field">
-              <label for="audit-date">Audit Date</label>
+              <label for="audit-date">Audit Date <span class="req-mark">*</span></label>
               <input type="date" id="audit-date" required />
             </div>
             <div class="field">
-              <label for="audit-area">Production Area</label>
+              <label for="audit-area">Production Area <span class="req-mark">*</span></label>
               <select id="audit-area" required>
                 <option value="Chilled RTE">Chilled Ready-to-Eat Meal Lines</option>
                 <option value="Ambient">Ambient Lines (Sauces, Chutneys &amp; Marinades)</option>
               </select>
             </div>
             <div class="field">
-              <label for="audit-line">Line</label>
-              <select id="audit-line" required>
-                <option value="Chilled Line 1">Chilled Line 1</option>
-                <option value="Chilled Line 2">Chilled Line 2</option>
-                <option value="Chilled Line 3">Chilled Line 3</option>
-                <option value="Ambient Line 1 (Sauces)">Ambient Line 1 (Sauces)</option>
-                <option value="Ambient Line 2 (Chutneys/Marinades)">Ambient Line 2 (Chutneys/Marinades)</option>
-              </select>
+              <label for="audit-line">Production Line <span class="req-mark">*</span></label>
+              <select id="audit-line" required></select>
             </div>
             <div class="field">
-              <label for="audit-stream">Recycling Bin Checked</label>
+              <label for="audit-stream">Recycling Bin Checked <span class="req-mark">*</span></label>
               <select id="audit-stream" required>
                 <option value="Blue — Cardboard">Blue — Clean Cardboard</option>
                 <option value="Yellow — Paperboard">Yellow — Clean Paperboard</option>
@@ -434,7 +484,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="audit-status">Inspection Result</label>
+              <label for="audit-status">Inspection Result <span class="req-mark">*</span></label>
               <select id="audit-status" required>
                 <option value="PASS">PASS (Clean, 0 contamination)</option>
                 <option value="MINOR">MINOR (1–2 clean mis-sorted items)</option>
@@ -442,18 +492,18 @@
               </select>
             </div>
             <div class="field">
-              <label for="audit-auditor">Auditor / Supervisor</label>
+              <label for="audit-auditor">Auditor / Supervisor <span class="req-mark">*</span></label>
               <input type="text" id="audit-auditor" placeholder="e.g., QA / Shift Lead" required />
             </div>
           </div>
           <div class="input-grid" style="margin-top:12px;">
             <div class="field">
-              <label for="audit-notes">Observation / Contamination Detail</label>
-              <input type="text" id="audit-notes" placeholder="e.g., Clean &amp; dry, boxes flattened properly" />
+              <label for="audit-notes" id="label-audit-notes">Observation / Contamination Detail</label>
+              <input type="text" id="audit-notes" placeholder="Optional for PASS (e.g., Clean &amp; dry, boxes flattened)" />
             </div>
             <div class="field">
-              <label for="audit-action">Immediate Corrective Action</label>
-              <input type="text" id="audit-action" placeholder="e.g., None required / Bag diverted &amp; operator briefed" />
+              <label for="audit-action" id="label-audit-action">Immediate Corrective Action</label>
+              <input type="text" id="audit-action" placeholder="Optional for PASS (defaults to None required)" />
             </div>
           </div>
           <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -602,7 +652,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive End-of-Line Sorting Checker (Toolbox Talk Aid)</h2>
-            <p class="card-subtitle">Click any common factory item from Chilled RTE or Ambient lines to check the correct bin per SOP-ENV-014</p>
+            <p class="card-subtitle">Click any common factory item from Chilled RTE or Ambient lines to check the correct bin per Example SOP-ENV-014</p>
           </div>
         </div>
         <div class="checker-list" id="checker-chips"></div>
@@ -639,6 +689,18 @@
       </div>
     </section>
   </main>
+
+  <!-- ACCESSIBLE CONFIRMATION DIALOG FOR AUDIT DELETE / RESET -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+    <div class="modal-dialog">
+      <h3 id="confirm-modal-title">Confirm Action</h3>
+      <p id="confirm-modal-body">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="confirm-modal-cancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-modal-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

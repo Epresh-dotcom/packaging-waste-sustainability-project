@@ -1,9 +1,23 @@
-/* Packaging Waste Segregation & Cost-Savings Tracker — Offline Calculation & UI Engine */
+/* Packaging Waste Segregation & Cost-Savings Tracker — Validated Mass-Balance & Audit Engine */
 (function () {
   "use strict";
 
   const STORAGE_MODEL_KEY = "pw_sustainability_model_v1";
   const STORAGE_AUDIT_KEY = "pw_sustainability_audit_v1";
+
+  const AREA_LINES = {
+    "Chilled RTE": [
+      "Chilled Line 1",
+      "Chilled Line 2",
+      "Chilled Line 3"
+    ],
+    "Ambient": [
+      "Ambient Line 1 (Sauces)",
+      "Ambient Line 2 (Chutneys/Marinades)"
+    ]
+  };
+
+  const NON_ACTION_PATTERNS = /^(none|none\s*required|n\/?a|nil|nothing|no\s*action|not\s*applicable|ok|okay|-+|\.+)$/i;
 
   const DEFAULT_MODEL = {
     // Baseline monthly tonnes
@@ -22,21 +36,31 @@
     div_a_cb: 0.55,
     div_a_fl: 0.3,
     div_a_pb: 0.2,
-    // UK Commercial rates (£/tonne; negative = rebate)
+    // Hypothetical UK commercial rates (£/tonne; negative = rebate)
     rate_gw: 175,
     rate_cb: -20,
     rate_fl: 35,
     rate_pb: 25,
-    // One-off implementation costs (£)
+    // Hypothetical one-off implementation costs (£)
     capex_bins: 975,
     capex_signs: 225,
     capex_liners: 120,
     capex_train: 160,
-    // Lifecycle CO2e avoided factors (tCO2e per tonne diverted)
+    // Hypothetical lifecycle CO2e avoided factors (tCO2e per tonne diverted)
     co2_cb: 0.85,
     co2_fl: 1.1,
     co2_pb: 0.8
   };
+
+  const NON_NEGATIVE_KEYS = new Set([
+    "c_gw", "c_cb", "c_fl", "c_pb",
+    "a_gw", "a_cb", "a_fl", "a_pb",
+    "div_c_cb", "div_c_fl", "div_c_pb",
+    "div_a_cb", "div_a_fl", "div_a_pb",
+    "rate_gw",
+    "capex_bins", "capex_signs", "capex_liners", "capex_train",
+    "co2_cb", "co2_fl", "co2_pb"
+  ]);
 
   const DEFAULT_AUDITS = [
     { id: 1, date: "2026-09-07", area: "Chilled RTE", line: "Chilled Line 1", stream: "Blue — Cardboard", status: "MINOR", notes: "2 clean meal sleeves mixed into cardboard bin", action: "Removed items; briefed line operator on Yellow bin", auditor: "Site Lead" },
@@ -54,7 +78,7 @@
   ];
 
   const SORTING_ITEMS = [
-    { item: "Flattened clean corrugated outer case", bin: "BLUE — Clean Cardboard", badge: "badge-blue", reason: "Clean, dry corrugated board goes into Blue bins (flattened to save space and maximise baling rebates)." },
+    { item: "Flattened clean corrugated outer case", bin: "BLUE — Clean Cardboard", badge: "badge-blue", reason: "Clean, dry corrugated board goes into Blue bins (flattened to save space and maximise baling efficiency)." },
     { item: "Unused / rejected chilled RTE meal sleeve", bin: "YELLOW — Clean Paperboard", badge: "badge-yellow", reason: "Clean, dry paperboard meal sleeves are recycled via the Yellow paperboard stream." },
     { item: "Pallet stretch wrap / jar shrink film", bin: "GREEN — Clean Plastic Film", badge: "badge-green", reason: "Clean LDPE stretch and shrink wrap belongs in the Green bin with a clear liner for easy visual checks." },
     { item: "Cardboard box with chutney or sauce spill", bin: "BLACK — General Waste", badge: "badge-black", reason: "Food-soiled or wet cardboard contaminates clean paper bales and risks full load rejection. Always use Black." },
@@ -67,11 +91,25 @@
 
   let model = loadModel();
   let audits = loadAudits();
+  let pendingConfirmCallback = null;
+
+  function sanitizeModelObject(raw) {
+    const clean = Object.assign({}, DEFAULT_MODEL);
+    Object.keys(DEFAULT_MODEL).forEach((k) => {
+      if (raw && raw[k] !== undefined && raw[k] !== null && raw[k] !== "") {
+        const num = Number(raw[k]);
+        if (Number.isFinite(num)) {
+          clean[k] = NON_NEGATIVE_KEYS.has(k) ? Math.max(0, num) : num;
+        }
+      }
+    });
+    return clean;
+  }
 
   function loadModel() {
     try {
       const saved = localStorage.getItem(STORAGE_MODEL_KEY);
-      if (saved) return Object.assign({}, DEFAULT_MODEL, JSON.parse(saved));
+      if (saved) return sanitizeModelObject(JSON.parse(saved));
     } catch (e) {}
     return Object.assign({}, DEFAULT_MODEL);
   }
@@ -85,7 +123,10 @@
   function loadAudits() {
     try {
       const saved = localStorage.getItem(STORAGE_AUDIT_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
     } catch (e) {}
     return DEFAULT_AUDITS.map((a) => Object.assign({}, a));
   }
@@ -107,21 +148,64 @@
     return val.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
 
-  function computeMetrics(m) {
-    const base_gw = m.c_gw + m.a_gw;
-    const base_cb = m.c_cb + m.a_cb;
-    const base_fl = m.c_fl + m.a_fl;
-    const base_pb = m.c_pb + m.a_pb;
+  /**
+   * Strict Per-Area Mass-Balance Calculation Engine
+   * Guarantees:
+   * 1. No negative tonnages, capex, or carbon factors.
+   * 2. Effective Chilled diversion <= Chilled baseline general waste (0 when Chilled GW == 0).
+   * 3. Effective Ambient diversion <= Ambient baseline general waste (0 when Ambient GW == 0).
+   * 4. Total post-implementation packaging == Total baseline packaging (conservation of mass).
+   * 5. Recycling rate is always in [0%, 100%].
+   */
+  function computeMetrics(raw) {
+    const c_gw = Math.max(0, Number(raw.c_gw) || 0);
+    const c_cb = Math.max(0, Number(raw.c_cb) || 0);
+    const c_fl = Math.max(0, Number(raw.c_fl) || 0);
+    const c_pb = Math.max(0, Number(raw.c_pb) || 0);
+
+    const a_gw = Math.max(0, Number(raw.a_gw) || 0);
+    const a_cb = Math.max(0, Number(raw.a_cb) || 0);
+    const a_fl = Math.max(0, Number(raw.a_fl) || 0);
+    const a_pb = Math.max(0, Number(raw.a_pb) || 0);
+
+    const req_c_cb = Math.max(0, Number(raw.div_c_cb) || 0);
+    const req_c_fl = Math.max(0, Number(raw.div_c_fl) || 0);
+    const req_c_pb = Math.max(0, Number(raw.div_c_pb) || 0);
+    const req_div_c = req_c_cb + req_c_fl + req_c_pb;
+
+    const req_a_cb = Math.max(0, Number(raw.div_a_cb) || 0);
+    const req_a_fl = Math.max(0, Number(raw.div_a_fl) || 0);
+    const req_a_pb = Math.max(0, Number(raw.div_a_pb) || 0);
+    const req_div_a = req_a_cb + req_a_fl + req_a_pb;
+
+    // Per-area proportional mass-balance scaling
+    const chilledExceeded = req_div_c > c_gw + 1e-9;
+    const ambientExceeded = req_div_a > a_gw + 1e-9;
+
+    const scale_c = (c_gw <= 0 || req_div_c <= 0) ? 0 : (req_div_c > c_gw ? c_gw / req_div_c : 1);
+    const scale_a = (a_gw <= 0 || req_div_a <= 0) ? 0 : (req_div_a > a_gw ? a_gw / req_div_a : 1);
+
+    const eff_c_cb = req_c_cb * scale_c;
+    const eff_c_fl = req_c_fl * scale_c;
+    const eff_c_pb = req_c_pb * scale_c;
+    const div_c_total = eff_c_cb + eff_c_fl + eff_c_pb;
+
+    const eff_a_cb = req_a_cb * scale_a;
+    const eff_a_fl = req_a_fl * scale_a;
+    const eff_a_pb = req_a_pb * scale_a;
+    const div_a_total = eff_a_cb + eff_a_fl + eff_a_pb;
+
+    const base_gw = c_gw + a_gw;
+    const base_cb = c_cb + a_cb;
+    const base_fl = c_fl + a_fl;
+    const base_pb = c_pb + a_pb;
     const base_recycled = base_cb + base_fl + base_pb;
     const total_pkg = base_gw + base_recycled;
 
-    const div_c_total = Math.min(m.c_gw, m.div_c_cb + m.div_c_fl + m.div_c_pb);
-    const div_a_total = Math.min(m.a_gw, m.div_a_cb + m.div_a_fl + m.div_a_pb);
-
-    const div_cb = m.div_c_cb + m.div_a_cb;
-    const div_fl = m.div_c_fl + m.div_a_fl;
-    const div_pb = m.div_c_pb + m.div_a_pb;
-    const div_total = Math.min(base_gw, div_cb + div_fl + div_pb);
+    const div_cb = eff_c_cb + eff_a_cb;
+    const div_fl = eff_c_fl + eff_a_fl;
+    const div_pb = eff_c_pb + eff_a_pb;
+    const div_total = div_c_total + div_a_total;
 
     const post_gw = Math.max(0, base_gw - div_total);
     const post_cb = base_cb + div_cb;
@@ -133,35 +217,54 @@
     const base_recycle_rate = total_pkg > 0 ? (base_recycled / total_pkg) * 100 : 0;
     const post_recycle_rate = total_pkg > 0 ? (post_recycled / total_pkg) * 100 : 0;
 
-    const base_cost_mo = base_gw * m.rate_gw + base_cb * m.rate_cb + base_fl * m.rate_fl + base_pb * m.rate_pb;
-    const post_cost_mo = post_gw * m.rate_gw + post_cb * m.rate_cb + post_fl * m.rate_fl + post_pb * m.rate_pb;
+    const rate_gw = Math.max(0, Number(raw.rate_gw) || 0);
+    const rate_cb = Number(raw.rate_cb) || 0;
+    const rate_fl = Number(raw.rate_fl) || 0;
+    const rate_pb = Number(raw.rate_pb) || 0;
+
+    const base_cost_mo = base_gw * rate_gw + base_cb * rate_cb + base_fl * rate_fl + base_pb * rate_pb;
+    const post_cost_mo = post_gw * rate_gw + post_cb * rate_cb + post_fl * rate_fl + post_pb * rate_pb;
     const savings_mo = base_cost_mo - post_cost_mo;
     const savings_yr = savings_mo * 12;
     const spend_cut_pct = base_cost_mo > 0 ? (savings_mo / base_cost_mo) * 100 : 0;
 
-    const total_capex = m.capex_bins + m.capex_signs + m.capex_liners + m.capex_train;
+    const total_capex =
+      Math.max(0, Number(raw.capex_bins) || 0) +
+      Math.max(0, Number(raw.capex_signs) || 0) +
+      Math.max(0, Number(raw.capex_liners) || 0) +
+      Math.max(0, Number(raw.capex_train) || 0);
+
     const payback_mo = savings_mo > 0 ? total_capex / savings_mo : Infinity;
     const yr1_net = savings_yr - total_capex;
     const yr1_roi_pct = total_capex > 0 ? (yr1_net / total_capex) * 100 : 0;
 
-    const co2_yr = div_cb * 12 * m.co2_cb + div_fl * 12 * m.co2_fl + div_pb * 12 * m.co2_pb;
+    const co2_cb = Math.max(0, Number(raw.co2_cb) || 0);
+    const co2_fl = Math.max(0, Number(raw.co2_fl) || 0);
+    const co2_pb = Math.max(0, Number(raw.co2_pb) || 0);
+    const co2_yr = div_cb * 12 * co2_cb + div_fl * 12 * co2_fl + div_pb * 12 * co2_pb;
 
-    // Area metrics
-    const c_total = m.c_gw + m.c_cb + m.c_fl + m.c_pb;
-    const c_post_gw = Math.max(0, m.c_gw - div_c_total);
-    const c_gw_cut = m.c_gw > 0 ? (div_c_total / m.c_gw) * 100 : 0;
+    // Area summaries
+    const c_total = c_gw + c_cb + c_fl + c_pb;
+    const c_post_gw = Math.max(0, c_gw - div_c_total);
+    const c_gw_cut = c_gw > 0 ? (div_c_total / c_gw) * 100 : 0;
     const c_new_rr = c_total > 0 ? ((c_total - c_post_gw) / c_total) * 100 : 0;
 
-    const a_total = m.a_gw + m.a_cb + m.a_fl + m.a_pb;
-    const a_post_gw = Math.max(0, m.a_gw - div_a_total);
-    const a_gw_cut = m.a_gw > 0 ? (div_a_total / m.a_gw) * 100 : 0;
+    const a_total = a_gw + a_cb + a_fl + a_pb;
+    const a_post_gw = Math.max(0, a_gw - div_a_total);
+    const a_gw_cut = a_gw > 0 ? (div_a_total / a_gw) * 100 : 0;
     const a_new_rr = a_total > 0 ? ((a_total - a_post_gw) / a_total) * 100 : 0;
 
     return {
+      c_gw, a_gw,
+      req_div_c, req_div_a,
+      eff_c_cb, eff_c_fl, eff_c_pb,
+      eff_a_cb, eff_a_fl, eff_a_pb,
+      chilledExceeded, ambientExceeded,
       base_gw, base_cb, base_fl, base_pb, base_recycled, total_pkg,
       div_cb, div_fl, div_pb, div_total, div_c_total, div_a_total,
       post_gw, post_cb, post_fl, post_pb, post_recycled,
       gw_reduction_pct, base_recycle_rate, post_recycle_rate,
+      rate_gw, rate_cb, rate_fl, rate_pb,
       base_cost_mo, post_cost_mo, savings_mo, savings_yr, spend_cut_pct,
       total_capex, payback_mo, yr1_net, yr1_roi_pct, co2_yr,
       c_total, c_post_gw, c_gw_cut, c_new_rr,
@@ -169,30 +272,134 @@
     };
   }
 
-  function renderDashboard() {
-    const r = computeMetrics(model);
+  function updateValidationUI(r, hasNegativeRaw) {
+    const messages = [];
+    if (hasNegativeRaw) {
+      messages.push("Negative values are not permitted for waste tonnages, general waste fee, capex, or carbon factors and are treated as 0.");
+    }
+    if (r.chilledExceeded) {
+      messages.push(
+        `Chilled RTE requested diversion (${fmtNum(r.req_div_c, 2)} t/mo) exceeds available Chilled general waste (${fmtNum(r.c_gw, 2)} t/mo) — effective Chilled diversion capped at ${fmtNum(r.c_gw, 2)} t/mo.`
+      );
+    }
+    if (r.ambientExceeded) {
+      messages.push(
+        `Ambient requested diversion (${fmtNum(r.req_div_a, 2)} t/mo) exceeds available Ambient general waste (${fmtNum(r.a_gw, 2)} t/mo) — effective Ambient diversion capped at ${fmtNum(r.a_gw, 2)} t/mo.`
+      );
+    }
 
-    // Note: Actual Site Outcome (~18% in 2 months) is intentionally static in the DOM and NEVER modified here.
-    // All elements below represent dynamic MODELLED ESTIMATES responding to user assumptions.
-    document.getElementById("kpi-modelled-gw-reduction").textContent = "-" + fmtNum(r.gw_reduction_pct, 1) + "%";
-    document.getElementById("kpi-modelled-gw-tonnes").textContent = "-" + fmtNum(r.div_total, 2) + " t/mo · -" + fmtNum(r.div_total * 12, 2) + " t/yr diverted";
+    const dashAlert = document.getElementById("dashboard-validation-alert");
+    const calcAlert = document.getElementById("calc-validation-alert");
+    const dashMsg = document.getElementById("dashboard-validation-msg");
+    const calcMsg = document.getElementById("calc-validation-msg");
+
+    if (messages.length > 0) {
+      const html = "<strong>Mass-Balance Validation Active:</strong> " + messages.map(escapeHtml).join(" ");
+      dashMsg.innerHTML = html;
+      calcMsg.innerHTML = html;
+      dashAlert.hidden = false;
+      calcAlert.hidden = false;
+    } else {
+      dashAlert.hidden = true;
+      calcAlert.hidden = true;
+    }
+
+    // Highlight exceeded area diversion fields
+    ["in-div-c-cb", "in-div-c-fl", "in-div-c-pb"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const bad = r.chilledExceeded || parseFloat(el.value) < 0;
+      el.classList.toggle("input-invalid", bad);
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      el.max = String(r.c_gw);
+    });
+
+    ["in-div-a-cb", "in-div-a-fl", "in-div-a-pb"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const bad = r.ambientExceeded || parseFloat(el.value) < 0;
+      el.classList.toggle("input-invalid", bad);
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      el.max = String(r.a_gw);
+    });
+
+    document.getElementById("hint-div-c").textContent = `Chilled cap: ${fmtNum(r.c_gw, 2)} t/mo (requested: ${fmtNum(r.req_div_c, 2)} t)`;
+    document.getElementById("hint-div-a").textContent = `Ambient cap: ${fmtNum(r.a_gw, 2)} t/mo (requested: ${fmtNum(r.req_div_a, 2)} t)`;
+
+    // Disable reduction slider when no baseline general waste exists
+    const slider = document.getElementById("input-reduction-slider");
+    const helper = document.getElementById("slider-helper-text");
+    if (r.base_gw <= 0) {
+      slider.disabled = true;
+      slider.value = 0;
+      document.getElementById("slider-pct-label").textContent = "0.0%";
+      helper.textContent = "Baseline general waste is 0.00 t/mo — no general waste is available to divert.";
+    } else {
+      slider.disabled = false;
+      slider.value = Math.min(100, Math.max(0, Number(r.gw_reduction_pct.toFixed(1))));
+      document.getElementById("slider-pct-label").textContent = fmtNum(r.gw_reduction_pct, 1) + "%";
+      helper.textContent = "Drag to scale diversion proportionally within each area's available general waste (0%–100%).";
+    }
+  }
+
+  function clampModelInputsToPhysicalLimits() {
+    const r = computeMetrics(model);
+    NON_NEGATIVE_KEYS.forEach((k) => {
+      if (model[k] < 0 || !Number.isFinite(model[k])) model[k] = 0;
+    });
+    model.div_c_cb = Number(r.eff_c_cb.toFixed(2));
+    model.div_c_fl = Number(r.eff_c_fl.toFixed(2));
+    model.div_c_pb = Number(r.eff_c_pb.toFixed(2));
+    model.div_a_cb = Number(r.eff_a_cb.toFixed(2));
+    model.div_a_fl = Number(r.eff_a_fl.toFixed(2));
+    model.div_a_pb = Number(r.eff_a_pb.toFixed(2));
+    saveModel();
+    populateInputs();
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    let hasNegativeRaw = false;
+    INPUT_MAP.forEach(([elId, key]) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const v = parseFloat(el.value);
+      const negBad = NON_NEGATIVE_KEYS.has(key) && v < 0;
+      if (negBad) hasNegativeRaw = true;
+      if (!elId.startsWith("in-div-")) {
+        el.classList.toggle("input-invalid", negBad);
+        el.setAttribute("aria-invalid", negBad ? "true" : "false");
+      }
+    });
+
+    const r = computeMetrics(model);
+    updateValidationUI(r, hasNegativeRaw);
+
+    // Note: Actual Site Outcome (~18% in 2 months) is intentionally static in HTML and NEVER modified here.
+    const redPrefix = r.div_total > 0 ? "-" : "";
+    document.getElementById("kpi-modelled-gw-reduction").textContent = redPrefix + fmtNum(r.gw_reduction_pct, 1) + "%";
+    document.getElementById("kpi-modelled-gw-tonnes").textContent =
+      redPrefix + fmtNum(r.div_total, 2) + " t/mo · " + redPrefix + fmtNum(r.div_total * 12, 2) + " t/yr diverted";
     document.getElementById("kpi-annual-savings").textContent = fmtCurrency(r.savings_yr, 2);
-    document.getElementById("kpi-monthly-savings").textContent = fmtCurrency(r.savings_mo, 2) + " / mo (-" + fmtNum(r.spend_cut_pct, 1) + "% spend) · Modelled";
+    document.getElementById("kpi-monthly-savings").textContent =
+      fmtCurrency(r.savings_mo, 2) + " / mo (" + (r.spend_cut_pct > 0 ? "-" : "") + fmtNum(r.spend_cut_pct, 1) + "% spend) · Modelled";
     document.getElementById("kpi-recycling-rate").textContent = fmtNum(r.post_recycle_rate, 1) + "%";
-    document.getElementById("kpi-recycling-delta").textContent = "Up +" + fmtNum(r.post_recycle_rate - r.base_recycle_rate, 1) + " pts from " + fmtNum(r.base_recycle_rate, 1) + "% modelled baseline";
+    document.getElementById("kpi-recycling-delta").textContent =
+      "Up +" + fmtNum(r.post_recycle_rate - r.base_recycle_rate, 1) + " pts from " + fmtNum(r.base_recycle_rate, 1) + "% modelled baseline";
     document.getElementById("kpi-payback").textContent = Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) + " mo" : "N/A";
-    document.getElementById("kpi-roi").textContent = fmtNum(r.yr1_roi_pct, 1) + "% Year-1 ROI (" + fmtCurrency(r.total_capex, 0) + " modelled setup)";
+    document.getElementById("kpi-roi").textContent =
+      fmtNum(r.yr1_roi_pct, 1) + "% Year-1 ROI (" + fmtCurrency(r.total_capex, 0) + " modelled setup)";
     document.getElementById("kpi-co2").textContent = fmtNum(r.co2_yr, 2) + " tCO₂e";
 
     renderTrendChart(r);
     renderStreamsChart(r);
 
-    // Stream breakdown table
+    // Stream breakdown table (uses strictly mass-balanced effective shifts)
     const rows = [
-      { label: "General Waste (Black Bin)", badge: "badge-black", base: r.base_gw, post: r.post_gw, shift: -r.div_total, rate: model.rate_gw },
-      { label: "Clean Cardboard (Blue Bin)", badge: "badge-blue", base: r.base_cb, post: r.post_cb, shift: r.div_cb, rate: model.rate_cb },
-      { label: "Clean Plastic Film (Green Bin)", badge: "badge-green", base: r.base_fl, post: r.post_fl, shift: r.div_fl, rate: model.rate_fl },
-      { label: "Clean Paperboard (Yellow Bin)", badge: "badge-yellow", base: r.base_pb, post: r.post_pb, shift: r.div_pb, rate: model.rate_pb }
+      { label: "General Waste (Black Bin)", badge: "badge-black", base: r.base_gw, post: r.post_gw, shift: -r.div_total, rate: r.rate_gw },
+      { label: "Clean Cardboard (Blue Bin)", badge: "badge-blue", base: r.base_cb, post: r.post_cb, shift: r.div_cb, rate: r.rate_cb },
+      { label: "Clean Plastic Film (Green Bin)", badge: "badge-green", base: r.base_fl, post: r.post_fl, shift: r.div_fl, rate: r.rate_fl },
+      { label: "Clean Paperboard (Yellow Bin)", badge: "badge-yellow", base: r.base_pb, post: r.post_pb, shift: r.div_pb, rate: r.rate_pb }
     ];
 
     const tbody = document.getElementById("dashboard-stream-tbody");
@@ -214,7 +421,7 @@
     }).join("") + `<tr class="total-row">
       <td>Total / Net Annual Cost Impact</td>
       <td class="right num">${fmtNum(r.total_pkg, 2)}</td>
-      <td class="right num">${fmtNum(r.total_pkg, 2)}</td>
+      <td class="right num">${fmtNum(r.post_gw + r.post_recycled, 2)}</td>
       <td class="right num">0.00 t</td>
       <td class="right num">0.00 t</td>
       <td class="right num">—</td>
@@ -227,19 +434,19 @@
       <tr>
         <td><strong>Chilled Ready-to-Eat Meal Lines</strong></td>
         <td class="right num">${fmtNum(r.c_total, 2)}</td>
-        <td class="right num">${fmtNum(model.c_gw, 2)} t/mo</td>
+        <td class="right num">${fmtNum(r.c_gw, 2)} t/mo</td>
         <td class="right num">${fmtNum(r.c_post_gw, 2)} t/mo</td>
-        <td class="right num">+${fmtNum(r.div_c_total, 2)}</td>
-        <td class="right num" style="color:#0f766e; font-weight:700;">-${fmtNum(r.c_gw_cut, 1)}%</td>
+        <td class="right num">${r.div_c_total > 0 ? "+" : ""}${fmtNum(r.div_c_total, 2)} t/mo</td>
+        <td class="right num" style="color:#0f766e; font-weight:700;">${r.c_gw_cut > 0 ? "-" : ""}${fmtNum(r.c_gw_cut, 1)}%</td>
         <td class="right num">${fmtNum(r.c_new_rr, 1)}%</td>
       </tr>
       <tr>
         <td><strong>Ambient Lines (Sauces, Chutneys &amp; Marinades)</strong></td>
         <td class="right num">${fmtNum(r.a_total, 2)}</td>
-        <td class="right num">${fmtNum(model.a_gw, 2)} t/mo</td>
+        <td class="right num">${fmtNum(r.a_gw, 2)} t/mo</td>
         <td class="right num">${fmtNum(r.a_post_gw, 2)} t/mo</td>
-        <td class="right num">+${fmtNum(r.div_a_total, 2)}</td>
-        <td class="right num" style="color:#0f766e; font-weight:700;">-${fmtNum(r.a_gw_cut, 1)}%</td>
+        <td class="right num">${r.div_a_total > 0 ? "+" : ""}${fmtNum(r.div_a_total, 2)} t/mo</td>
+        <td class="right num" style="color:#0f766e; font-weight:700;">${r.a_gw_cut > 0 ? "-" : ""}${fmtNum(r.a_gw_cut, 1)}%</td>
         <td class="right num">${fmtNum(r.a_new_rr, 1)}%</td>
       </tr>
       <tr class="total-row">
@@ -247,8 +454,8 @@
         <td class="right num">${fmtNum(r.total_pkg, 2)}</td>
         <td class="right num">${fmtNum(r.base_gw, 2)} t/mo</td>
         <td class="right num">${fmtNum(r.post_gw, 2)} t/mo</td>
-        <td class="right num">+${fmtNum(r.div_total, 2)}</td>
-        <td class="right num" style="color:#0f766e;">-${fmtNum(r.gw_reduction_pct, 1)}%</td>
+        <td class="right num">${r.div_total > 0 ? "+" : ""}${fmtNum(r.div_total, 2)} t/mo</td>
+        <td class="right num" style="color:#0f766e;">${r.gw_reduction_pct > 0 ? "-" : ""}${fmtNum(r.gw_reduction_pct, 1)}%</td>
         <td class="right num">${fmtNum(r.post_recycle_rate, 1)}%</td>
       </tr>
     `;
@@ -261,16 +468,16 @@
       <div class="summary-row highlight"><span>Modelled Annualised Net Savings</span><span class="num">${fmtCurrency(r.savings_yr, 2)} / yr</span></div>
       <div class="summary-row"><span>Modelled One-Off Setup Capex</span><strong class="num">${fmtCurrency(r.total_capex, 2)}</strong></div>
       <div class="summary-row"><span>Modelled Simple Payback Period</span><strong class="num">${Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) + " months" : "N/A"}</strong></div>
-      <div class="summary-row"><span>Modelled Year-1 Net Benefit &amp; ROI</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.yr1_net, 2)} (${fmtNum(r.yr1_roi_pct, 1)}% ROI)</strong></div>
-      <div class="summary-row"><span>Modelled 3-Year Cumulative Net Benefit</span><strong class="num" style="color:#0f766e;">${fmtCurrency(r.savings_yr * 3 - r.total_capex, 2)}</strong></div>
-      <div class="summary-row"><span>Modelled General Waste Diverted</span><strong class="num">${fmtNum(r.div_total, 2)} t/mo (${fmtNum(r.div_total * 12, 2)} t/yr)</strong></div>
+      <div class="summary-row"><span>Modelled Year-1 Net Benefit &amp; ROI</span><strong class="num" style="color:${r.yr1_net >= 0 ? "#0f766e" : "#b91c1c"};">${fmtCurrency(r.yr1_net, 2)} (${fmtNum(r.yr1_roi_pct, 1)}% ROI)</strong></div>
+      <div class="summary-row"><span>Modelled 3-Year Cumulative Net Benefit</span><strong class="num" style="color:${r.savings_yr * 3 - r.total_capex >= 0 ? "#0f766e" : "#b91c1c"};">${fmtCurrency(r.savings_yr * 3 - r.total_capex, 2)}</strong></div>
+      <div class="summary-row"><span>Effective General Waste Diverted</span><strong class="num">${fmtNum(r.div_total, 2)} t/mo (${fmtNum(r.div_total * 12, 2)} t/yr)</strong></div>
+      <div class="summary-row"><span>Mass Balance Check (Before vs. After)</span><strong class="num" style="color:#0f766e;">${fmtNum(r.total_pkg, 2)} t = ${fmtNum(r.post_gw + r.post_recycled, 2)} t</strong></div>
       <div class="summary-row"><span>Modelled Packaging Recycling Rate</span><strong class="num">${fmtNum(r.base_recycle_rate, 1)}% &rarr; ${fmtNum(r.post_recycle_rate, 1)}%</strong></div>
       <div class="summary-row"><span>Modelled Lifecycle CO₂e Avoided</span><strong class="num" style="color:#0f766e;">${fmtNum(r.co2_yr, 2)} tCO₂e / year</strong></div>
     `;
   }
 
   function renderTrendChart(r) {
-    // 12-week trajectory: W1-W4 Baseline (0% ramp), W5-W12 ramp to 100% of achieved diversion by W12 (Month 2)
     const ramps = [0, 0, 0, 0, 0.25, 0.45, 0.65, 0.80, 0.90, 0.95, 1.0, 1.0];
     const weeks = ramps.map((frac, idx) => {
       const gw = (r.base_gw - r.div_total * frac) * (12 / 52);
@@ -278,7 +485,7 @@
       return { w: "W" + (idx + 1), gw, rec };
     });
 
-    const maxVal = Math.max(...weeks.map((d) => Math.max(d.gw, d.rec)), 1) * 1.15;
+    const maxVal = Math.max(...weeks.map((d) => Math.max(d.gw, d.rec)), 0.5) * 1.15;
     const W = 560, H = 230, padL = 40, padR = 16, padT = 18, padB = 30;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -324,8 +531,8 @@
       { label: "Clean Paperboard", base: r.base_pb, post: r.post_pb, color: "#ca8a04" },
       { label: "Clean Plastic Film", base: r.base_fl, post: r.post_fl, color: "#15803d" }
     ];
-    const maxVal = Math.max(...items.map((i) => Math.max(i.base, i.post)), 1) * 1.18;
-    const W = 540, H = 230, padL = 122, padR = 46, padT = 16;
+    const maxVal = Math.max(...items.map((i) => Math.max(i.base, i.post)), 0.5) * 1.18;
+    const W = 540, H = 230, padL = 122, padR = 54, padT = 16;
     const rowH = 52;
     const barW = W - padL - padR;
 
@@ -363,12 +570,12 @@
   function populateInputs() {
     INPUT_MAP.forEach(([elId, key]) => {
       const el = document.getElementById(elId);
-      if (el) el.value = model[key];
+      if (el) {
+        el.value = model[key];
+        el.classList.remove("input-invalid");
+        el.setAttribute("aria-invalid", "false");
+      }
     });
-    const r = computeMetrics(model);
-    const slider = document.getElementById("input-reduction-slider");
-    slider.value = Math.min(40, Math.max(5, Number(r.gw_reduction_pct.toFixed(1))));
-    document.getElementById("slider-pct-label").textContent = fmtNum(r.gw_reduction_pct, 1) + "%";
   }
 
   function bindInputs() {
@@ -379,26 +586,48 @@
         const val = parseFloat(el.value);
         model[key] = Number.isNaN(val) ? 0 : val;
         saveModel();
-        const r = computeMetrics(model);
-        document.getElementById("slider-pct-label").textContent = fmtNum(r.gw_reduction_pct, 1) + "%";
         renderDashboard();
+      });
+      el.addEventListener("change", () => {
+        const val = parseFloat(el.value);
+        if (Number.isNaN(val) || (NON_NEGATIVE_KEYS.has(key) && val < 0)) {
+          model[key] = 0;
+          el.value = 0;
+          saveModel();
+          renderDashboard();
+        }
       });
     });
 
+    // Slider scales each area proportionally within its own available general waste (0% to 100%)
     const slider = document.getElementById("input-reduction-slider");
     slider.addEventListener("input", () => {
-      const targetPct = parseFloat(slider.value);
-      const baseGw = model.c_gw + model.a_gw;
-      const targetDiv = (targetPct / 100) * baseGw;
-      const defTotal = DEFAULT_MODEL.div_c_cb + DEFAULT_MODEL.div_c_fl + DEFAULT_MODEL.div_c_pb + DEFAULT_MODEL.div_a_cb + DEFAULT_MODEL.div_a_fl + DEFAULT_MODEL.div_a_pb;
-      const scale = defTotal > 0 ? targetDiv / defTotal : 0;
-      ["div_c_cb", "div_c_fl", "div_c_pb", "div_a_cb", "div_a_fl", "div_a_pb"].forEach((k) => {
-        model[k] = Number((DEFAULT_MODEL[k] * scale).toFixed(2));
-      });
+      const targetPct = Math.min(100, Math.max(0, parseFloat(slider.value) || 0)) / 100;
+      const cGw = Math.max(0, model.c_gw);
+      const aGw = Math.max(0, model.a_gw);
+
+      // Preserve default stream mix ratios within each area while strictly respecting cGw and aGw caps
+      const defCSum = DEFAULT_MODEL.div_c_cb + DEFAULT_MODEL.div_c_fl + DEFAULT_MODEL.div_c_pb;
+      const defASum = DEFAULT_MODEL.div_a_cb + DEFAULT_MODEL.div_a_fl + DEFAULT_MODEL.div_a_pb;
+
+      const cTarget = cGw * targetPct;
+      const aTarget = aGw * targetPct;
+
+      model.div_c_cb = Number((cTarget * (DEFAULT_MODEL.div_c_cb / defCSum)).toFixed(3));
+      model.div_c_fl = Number((cTarget * (DEFAULT_MODEL.div_c_fl / defCSum)).toFixed(3));
+      model.div_c_pb = Number(Math.max(0, cTarget - model.div_c_cb - model.div_c_fl).toFixed(3));
+
+      model.div_a_cb = Number((aTarget * (DEFAULT_MODEL.div_a_cb / defASum)).toFixed(3));
+      model.div_a_fl = Number((aTarget * (DEFAULT_MODEL.div_a_fl / defASum)).toFixed(3));
+      model.div_a_pb = Number(Math.max(0, aTarget - model.div_a_cb - model.div_a_fl).toFixed(3));
+
       saveModel();
       populateInputs();
       renderDashboard();
     });
+
+    document.getElementById("btn-clamp-dashboard").addEventListener("click", clampModelInputsToPhysicalLimits);
+    document.getElementById("btn-clamp-calc").addEventListener("click", clampModelInputsToPhysicalLimits);
 
     document.getElementById("btn-reset-defaults").addEventListener("click", () => {
       model = Object.assign({}, DEFAULT_MODEL);
@@ -408,7 +637,101 @@
     });
   }
 
-  // Audits
+  // Accessible Confirmation Modal
+  function openConfirmModal(title, message, confirmLabel, onConfirm) {
+    const backdrop = document.getElementById("confirm-modal");
+    document.getElementById("confirm-modal-title").textContent = title;
+    document.getElementById("confirm-modal-body").textContent = message;
+    const okBtn = document.getElementById("confirm-modal-ok");
+    okBtn.textContent = confirmLabel || "Confirm";
+    pendingConfirmCallback = onConfirm;
+    backdrop.hidden = false;
+    okBtn.focus();
+  }
+
+  function closeConfirmModal() {
+    document.getElementById("confirm-modal").hidden = true;
+    pendingConfirmCallback = null;
+  }
+
+  function initConfirmModal() {
+    document.getElementById("confirm-modal-cancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("confirm-modal-ok").addEventListener("click", () => {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === "function") cb();
+    });
+    document.getElementById("confirm-modal").addEventListener("click", (e) => {
+      if (e.target && e.target.id === "confirm-modal") closeConfirmModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("confirm-modal").hidden) {
+        closeConfirmModal();
+      }
+    });
+  }
+
+  // Audits — Strict Area/Line Sync, FAIL/MINOR Validation & 5% Severe Threshold
+  function syncAuditLineOptions() {
+    const areaEl = document.getElementById("audit-area");
+    const lineEl = document.getElementById("audit-line");
+    const allowed = AREA_LINES[areaEl.value] || [];
+    const current = lineEl.value;
+    lineEl.innerHTML = allowed.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+    if (allowed.includes(current)) {
+      lineEl.value = current;
+    }
+  }
+
+  function syncAuditStatusRequirements() {
+    const status = document.getElementById("audit-status").value;
+    const notesEl = document.getElementById("audit-notes");
+    const actionEl = document.getElementById("audit-action");
+    const notesLabel = document.getElementById("label-audit-notes");
+    const actionLabel = document.getElementById("label-audit-action");
+
+    if (status === "FAIL" || status === "MINOR") {
+      notesEl.required = true;
+      actionEl.required = true;
+      notesLabel.innerHTML = 'Observation / Contamination Detail <span class="req-mark">*</span>';
+      actionLabel.innerHTML = 'Immediate Corrective Action <span class="req-mark">*</span>';
+      notesEl.placeholder = status === "FAIL"
+        ? "Required for FAIL: specify contamination (e.g., food residue / PPE in bin)"
+        : "Required for MINOR: specify 1–2 mis-sorted clean items found";
+      actionEl.placeholder = status === "FAIL"
+        ? "Required for FAIL: e.g., Bag diverted to Black bin & shift briefed"
+        : "Required for MINOR: e.g., Removed item & coached operator";
+    } else {
+      notesEl.required = false;
+      actionEl.required = false;
+      notesLabel.textContent = "Observation / Contamination Detail";
+      actionLabel.textContent = "Immediate Corrective Action";
+      notesEl.placeholder = "Optional for PASS (e.g., Clean & dry, boxes flattened)";
+      actionEl.placeholder = "Optional for PASS (defaults to None required)";
+      notesEl.classList.remove("input-invalid");
+      actionEl.classList.remove("input-invalid");
+    }
+  }
+
+  function showAuditFormError(msg, badFieldIds) {
+    const errBox = document.getElementById("audit-form-error");
+    const errMsg = document.getElementById("audit-form-error-msg");
+    ["audit-date", "audit-area", "audit-line", "audit-auditor", "audit-notes", "audit-action"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        const isBad = Array.isArray(badFieldIds) && badFieldIds.includes(id);
+        el.classList.toggle("input-invalid", isBad);
+        el.setAttribute("aria-invalid", isBad ? "true" : "false");
+      }
+    });
+    if (msg) {
+      errMsg.innerHTML = "<strong>Audit Record Rejected:</strong> " + escapeHtml(msg);
+      errBox.hidden = false;
+    } else {
+      errBox.hidden = true;
+    }
+  }
+
   function renderAudits() {
     const filterArea = document.getElementById("filter-area").value;
     const filterStatus = document.getElementById("filter-status").value;
@@ -418,13 +741,39 @@
     const minorCount = audits.filter((a) => a.status === "MINOR").length;
     const failCount = audits.filter((a) => a.status === "FAIL").length;
 
-    document.getElementById("audit-total").textContent = String(total);
-    document.getElementById("audit-pass-rate").textContent = total > 0 ? fmtNum((passCount / total) * 100, 1) + "%" : "0%";
-    document.getElementById("audit-minor-count").textContent = String(minorCount);
-    const failRateEl = document.getElementById("audit-fail-rate");
+    const passPct = total > 0 ? (passCount / total) * 100 : 0;
     const failPct = total > 0 ? (failCount / total) * 100 : 0;
+
+    document.getElementById("audit-total").textContent = String(total);
+
+    const passRateEl = document.getElementById("audit-pass-rate");
+    const passSubEl = document.getElementById("audit-pass-sub");
+    passRateEl.textContent = fmtNum(passPct, 1) + "%";
+    passRateEl.classList.remove("positive");
+    if (total === 0) {
+      passRateEl.style.color = "#526860";
+      passSubEl.textContent = "Target: ≥ 90% clean bins";
+    } else if (passPct >= 90) {
+      passRateEl.style.color = "#0f766e";
+      passSubEl.textContent = "Meeting ≥ 90% target";
+    } else {
+      passRateEl.style.color = "#b45309";
+      passSubEl.textContent = "Below ≥ 90% target (coaching required)";
+    }
+
+    document.getElementById("audit-minor-count").textContent = String(minorCount);
+
+    // Stated target is strictly < 5% severe fail rate (flag red whenever failPct >= 5%)
+    const failRateEl = document.getElementById("audit-fail-rate");
+    const failSubEl = document.getElementById("audit-fail-sub");
     failRateEl.textContent = fmtNum(failPct, 1) + "%";
-    failRateEl.style.color = failPct >= 10 ? "#b91c1c" : "#0f766e";
+    if (total > 0 && failPct >= 5) {
+      failRateEl.style.color = "#b91c1c";
+      failSubEl.textContent = "ALERT: ≥ 5% threshold exceeded (Target: < 5%)";
+    } else {
+      failRateEl.style.color = "#0f766e";
+      failSubEl.textContent = "Within < 5% severe fail target";
+    }
 
     const filtered = audits
       .filter((a) => (filterArea === "ALL" || a.area === filterArea) && (filterStatus === "ALL" || a.status === filterStatus))
@@ -454,9 +803,18 @@
     tbody.querySelectorAll("[data-del-audit]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = Number(btn.getAttribute("data-del-audit"));
-        audits = audits.filter((x) => x.id !== id);
-        saveAudits();
-        renderAudits();
+        const target = audits.find((x) => x.id === id);
+        const desc = target ? `${target.date} — ${target.line} (${target.stream}, ${target.status})` : "this audit record";
+        openConfirmModal(
+          "Delete Audit Record?",
+          `Are you sure you want to delete ${desc}? This action cannot be undone.`,
+          "Confirm Delete",
+          () => {
+            audits = audits.filter((x) => x.id !== id);
+            saveAudits();
+            renderAudits();
+          }
+        );
       });
     });
   }
@@ -473,19 +831,79 @@
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById("audit-date").value = today;
 
+    syncAuditLineOptions();
+    syncAuditStatusRequirements();
+
+    document.getElementById("audit-area").addEventListener("change", () => {
+      syncAuditLineOptions();
+      showAuditFormError(null, []);
+    });
+
+    document.getElementById("audit-status").addEventListener("change", () => {
+      syncAuditStatusRequirements();
+      showAuditFormError(null, []);
+    });
+
     document.getElementById("audit-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const date = document.getElementById("audit-date").value.trim();
+      const area = document.getElementById("audit-area").value;
+      const line = document.getElementById("audit-line").value;
+      const stream = document.getElementById("audit-stream").value;
+      const status = document.getElementById("audit-status").value;
+      const auditor = document.getElementById("audit-auditor").value.trim();
+      const rawNotes = document.getElementById("audit-notes").value.trim();
+      const rawAction = document.getElementById("audit-action").value.trim();
+
+      const badFields = [];
+      const errors = [];
+
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        badFields.push("audit-date");
+        errors.push("Please enter a valid audit date.");
+      }
+
+      const allowedLines = AREA_LINES[area] || [];
+      if (!allowedLines.includes(line)) {
+        badFields.push("audit-area", "audit-line");
+        errors.push(`Production line "${line}" does not belong to area "${area}".`);
+      }
+
+      if (!auditor || auditor.length < 2) {
+        badFields.push("audit-auditor");
+        errors.push("Please enter the auditor or supervisor name.");
+      }
+
+      if (status === "FAIL" || status === "MINOR") {
+        if (!rawNotes || rawNotes.length < 5 || NON_ACTION_PATTERNS.test(rawNotes)) {
+          badFields.push("audit-notes");
+          errors.push(`A specific contamination observation (at least 5 characters) is required when inspection result is ${status}.`);
+        }
+        if (!rawAction || rawAction.length < 5 || NON_ACTION_PATTERNS.test(rawAction)) {
+          badFields.push("audit-action");
+          errors.push(`A real immediate corrective action is required when inspection result is ${status} ("None required" is not valid).`);
+        }
+      }
+
+      if (errors.length > 0) {
+        showAuditFormError(errors.join(" "), badFields);
+        return;
+      }
+
+      showAuditFormError(null, []);
+
       const entry = {
         id: Date.now(),
-        date: document.getElementById("audit-date").value,
-        area: document.getElementById("audit-area").value,
-        line: document.getElementById("audit-line").value,
-        stream: document.getElementById("audit-stream").value,
-        status: document.getElementById("audit-status").value,
-        auditor: document.getElementById("audit-auditor").value.trim() || "Supervisor",
-        notes: document.getElementById("audit-notes").value.trim() || "Checked per SOP-ENV-014",
-        action: document.getElementById("audit-action").value.trim() || "None required"
+        date,
+        area,
+        line,
+        stream,
+        status,
+        auditor,
+        notes: rawNotes || "Checked per SOP-ENV-014 — clean & dry",
+        action: status === "PASS" ? (rawAction || "None required") : rawAction
       };
+
       audits.push(entry);
       saveAudits();
       document.getElementById("audit-notes").value = "";
@@ -497,9 +915,17 @@
     document.getElementById("filter-status").addEventListener("change", renderAudits);
 
     document.getElementById("btn-reset-audit").addEventListener("click", () => {
-      audits = DEFAULT_AUDITS.map((a) => Object.assign({}, a));
-      saveAudits();
-      renderAudits();
+      openConfirmModal(
+        "Restore Sample 8-Week Audit Log?",
+        "This will replace your current audit records in this browser with the 12-record illustrative sample dataset. Do you want to continue?",
+        "Confirm Restore",
+        () => {
+          audits = DEFAULT_AUDITS.map((a) => Object.assign({}, a));
+          saveAudits();
+          showAuditFormError(null, []);
+          renderAudits();
+        }
+      );
     });
 
     document.getElementById("btn-export-audit").addEventListener("click", () => {
@@ -567,20 +993,21 @@
     document.getElementById("btn-export-summary").addEventListener("click", () => {
       const r = computeMetrics(model);
       const rows = [
-        ["Category", "Metric", "Value", "Basis / Notes"],
-        ["ACTUAL OUTCOME (FIXED)", "General Waste Packaging Reduction (%)", "~18%", "Documented actual site outcome within 2 months (fixed)"],
-        ["MODELLED ESTIMATE", "Modelled General Waste Reduction (%)", "-" + fmtNum(r.gw_reduction_pct, 1) + "%", "Dynamic scenario output from editable inputs"],
-        ["MODELLED ESTIMATE", "General Waste Diverted (t/month)", fmtNum(r.div_total, 2), "Illustrative UK site profile (Chilled RTE + Ambient)"],
-        ["MODELLED ESTIMATE", "General Waste Diverted (t/year)", fmtNum(r.div_total * 12, 2), "Modelled annualised diversion"],
-        ["MODELLED ESTIMATE", "Baseline Packaging Recycling Rate (%)", fmtNum(r.base_recycle_rate, 1) + "%", "Illustrative baseline"],
-        ["MODELLED ESTIMATE", "Post-Implementation Recycling Rate (%)", fmtNum(r.post_recycle_rate, 1) + "%", "Illustrative Month 2+"],
-        ["MODELLED ESTIMATE", "Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "UK benchmark gate fees (HMRC 2024-25 / WRAP 2022-23 / Letsrecycle)"],
-        ["MODELLED ESTIMATE", "Annualised Net Cost Savings (GBP)", fmtNum(r.savings_yr, 2), "Modelled estimate — editable UK rates"],
-        ["MODELLED ESTIMATE", "One-Off Setup Capex (GBP)", fmtNum(r.total_capex, 2), "Modelled bins, signage, liners, briefing time"],
-        ["MODELLED ESTIMATE", "Simple Payback Period (months)", Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) : "N/A", "Modelled estimate (Capex / monthly savings)"],
+        ["Category", "Metric", "Value", "Verification / Basis"],
+        ["ACTUAL OUTCOME (FIXED)", "General Waste Packaging Reduction (%)", "~18%", "Self-reported workplace outcome within 2 months (fixed)"],
+        ["MODELLED ESTIMATE", "Modelled General Waste Reduction (%)", (r.div_total > 0 ? "-" : "") + fmtNum(r.gw_reduction_pct, 1) + "%", "Mass-balanced scenario output from editable inputs"],
+        ["MODELLED ESTIMATE", "Effective General Waste Diverted (t/month)", fmtNum(r.div_total, 2), "Capped by available general waste in each production area"],
+        ["MODELLED ESTIMATE", "Effective General Waste Diverted (t/year)", fmtNum(r.div_total * 12, 2), "Modelled annualised diversion"],
+        ["MODELLED ESTIMATE", "Total Packaging Mass Before vs After (t/month)", fmtNum(r.total_pkg, 2) + " -> " + fmtNum(r.post_gw + r.post_recycled, 2), "Strict conservation of mass check"],
+        ["MODELLED ESTIMATE", "Baseline Packaging Recycling Rate (%)", fmtNum(r.base_recycle_rate, 1) + "%", "Hypothetical scenario baseline"],
+        ["MODELLED ESTIMATE", "Post-Implementation Recycling Rate (%)", fmtNum(r.post_recycle_rate, 1) + "%", "Bounded in [0%, 100%]"],
+        ["MODELLED ESTIMATE", "Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "Hypothetical commercial rates (above £130.75/t Apr 2026 UK Landfill Tax floor)"],
+        ["MODELLED ESTIMATE", "Annualised Net Cost Savings (GBP)", fmtNum(r.savings_yr, 2), "Hypothetical scenario estimate — replace with site supplier quotes"],
+        ["MODELLED ESTIMATE", "One-Off Setup Capex (GBP)", fmtNum(r.total_capex, 2), "Hypothetical bins, signage, liners & briefing cost"],
+        ["MODELLED ESTIMATE", "Simple Payback Period (months)", Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) : "N/A", "Modelled capex / monthly net savings"],
         ["MODELLED ESTIMATE", "Year-1 Net Benefit (GBP)", fmtNum(r.yr1_net, 2), fmtNum(r.yr1_roi_pct, 1) + "% modelled Year-1 ROI"],
         ["MODELLED ESTIMATE", "3-Year Cumulative Net Benefit (GBP)", fmtNum(r.savings_yr * 3 - r.total_capex, 2), "Modelled 3-year net benefit"],
-        ["MODELLED ESTIMATE", "Lifecycle Carbon Saved (tCO2e/year)", fmtNum(r.co2_yr, 2), "Modelled lifecycle estimate (US EPA WARM v16 Dec 2023 / WRAP / DESNZ-DEFRA 2024-25)"]
+        ["MODELLED ESTIMATE", "Lifecycle Carbon Avoided (tCO2e/year)", fmtNum(r.co2_yr, 2), "Hypothetical lifecycle avoided-emissions scenario (reported outside Scope 3 Cat 5 per GHG Protocol; enter UK DESNZ 2026 factors for inventory reporting)"]
       ];
       const csv = rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
       downloadCsv("packaging_waste_sustainability_summary.csv", csv);
@@ -588,6 +1015,7 @@
   }
 
   // Boot
+  initConfirmModal();
   populateInputs();
   bindInputs();
   bindAudits();
