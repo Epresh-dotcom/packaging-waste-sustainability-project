@@ -124,7 +124,8 @@
       "three_year_cumulative_net_benefit": 13812.80
     },
     "modelled_lifecycle_carbon_tco2e_per_year": {
-      "methodology": "Illustrative full lifecycle avoided emissions (avoided disposal + virgin material displacement); strict GHG Protocol Scope 3 Cat 5 disposal-only factors are lower.",
+      "formula": "SUM(annual_tonnes_diverted_by_stream * net_avoided_emission_factor_by_stream)",
+      "methodology": "Consequential full lifecycle avoided emissions = (Baseline Disposal Emissions - Recycling Collection/Sorting Emissions) + Displaced Virgin Production Credit. Conservative lower-bound defaults aligned with US EPA WARM v16 (Dec 2023) and WRAP (2023-2024). For strict GHG Protocol Scope 3 Category 5 (disposal-only boundary excluding upstream virgin displacement), apply the UK DESNZ/DEFRA 2024/2025 Waste disposal tab delta (Baseline Disposal Factor - Closed-Loop Recycling Factor).",
       "factors_tco2e_per_tonne": {
         "clean_cardboard": 0.85,
         "clean_plastic_film_ldpe": 1.10,
@@ -151,34 +152,46 @@
   },
   "references": [
     {
-      "category": "Waste Disposal Cost Assumptions",
-      "source": "HM Revenue & Customs (HMRC) — UK Landfill Tax Rates",
-      "url": "https://www.gov.uk/guidance/landfill-tax-rates",
-      "notes": "Standard UK Landfill Tax rate (£103.70/t in 2024/25; £126.15/t from April 2025), underpinning commercial residual waste disposal charges."
+      "category": "Carbon Conversion Factors — Direct Scope 3 Cat 5 Boundary",
+      "publication": "UK DESNZ & DEFRA — Greenhouse gas reporting: conversion factors 2024 (Waste disposal tab; updated annually including 2025 release)",
+      "year": "2024–2025",
+      "url": "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting",
+      "methodology": "Direct end-of-life waste-treatment emissions under GHG Protocol Scope 3 Category 5 (closed-loop recycling transport/sorting ~21.3 kgCO2e/t vs. EfW combustion or landfill; excludes upstream virgin displacement)."
+    },
+    {
+      "category": "Carbon Conversion Factors — Consequential Lifecycle Methodology",
+      "publication": "US Environmental Protection Agency (EPA) — Waste Reduction Model (WARM) v16",
+      "year": "December 2023",
+      "url": "https://www.epa.gov/warm",
+      "methodology": "Full lifecycle avoided emissions for corrugated containers, paperboard, and LDPE film combining avoided disposal and virgin production displacement."
+    },
+    {
+      "category": "Carbon Conversion Factors — UK Lifecycle Guidance",
+      "publication": "WRAP (UK) — Carbon WARM / Resource Efficiency & Material Lifecycle Guidance",
+      "year": "2023–2024",
+      "url": "https://wrap.ngo",
+      "methodology": "UK food and drink packaging lifecycle carbon avoidance framework."
     },
     {
       "category": "Waste Disposal Cost Assumptions",
-      "source": "WRAP — Comparing the Cost of Alternative Waste Treatment Options (UK Gate Fees Report)",
+      "publication": "HM Revenue & Customs (HMRC) — UK Landfill Tax Rates",
+      "year": "2024–2025",
+      "url": "https://www.gov.uk/guidance/landfill-tax-rates",
+      "methodology": "Statutory UK standard Landfill Tax (£103.70/t from 1 April 2024; £126.15/t from 1 April 2025), underpinning commercial residual waste disposal charges."
+    },
+    {
+      "category": "Waste Disposal Cost Assumptions",
+      "publication": "WRAP — Comparing the Cost of Alternative Waste Treatment Options: Gate Fees Report 2022/23",
+      "year": "2023",
       "url": "https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report",
-      "notes": "Annual UK survey of EfW, landfill, and MRF gate fee medians."
+      "methodology": "UK national survey of median commercial EfW, landfill (gate fee + tax), and MRF gate fees."
     },
     {
       "category": "Recycling Rebate & Collection Assumptions",
-      "source": "Letsrecycle.com — UK Recovered Paper & Plastics Price Guides",
+      "publication": "Letsrecycle.com — UK Recovered Paper & Plastics Monthly Price Guides",
+      "year": "2024–2025",
       "url": "https://www.letsrecycle.com/prices/",
-      "notes": "Indicative UK commercial prices for baled OCC cardboard, paperboard, and clean LDPE film."
-    },
-    {
-      "category": "Carbon Conversion Factors",
-      "source": "UK DESNZ / DEFRA — UK Government GHG Conversion Factors for Company Reporting",
-      "url": "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting",
-      "notes": "Official UK waste-disposal and recycling GHG conversion factor tables."
-    },
-    {
-      "category": "Carbon Conversion Factors",
-      "source": "WRAP — Resource Efficiency & Lifecycle Emissions Guidance",
-      "url": "https://wrap.ngo",
-      "notes": "Lifecycle avoided-emissions methodology combining disposal avoidance and virgin material displacement."
+      "methodology": "Indicative UK commercial prices for baled OCC cardboard, mixed paperboard, and clean LDPE film (98/2 and 90/10 grades)."
     }
   ]
 }

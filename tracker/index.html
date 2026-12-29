@@ -33,56 +33,77 @@
   <main class="container">
     <!-- TAB 1: EXECUTIVE DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel active">
-      <div class="notice-banner">
-        <div>
-          <strong>Actual Result vs. Modelled Estimates:</strong> The <strong>~18% reduction</strong> in packaging waste sent to general waste within 2 months is the documented project outcome. All £ savings (£5,097.60/yr), payback (3.48 mo), ROI (244.4%), recycling rate, tonnage, and carbon figures (27.50 tCO₂e/yr) are <strong>editable modelled estimates</strong> based on published UK benchmarks.
+      <!-- FIXED ACTUAL OUTCOME BANNER (NEVER CHANGES WITH MODELLING ASSUMPTIONS) -->
+      <div class="actual-outcome-banner" aria-label="Documented actual project outcome">
+        <div class="actual-stat-box">
+          <span class="tag-actual">Actual Site Outcome &middot; Fixed</span>
+          <div class="actual-stat-value num">~18%</div>
+          <div class="actual-stat-label">General Waste Reduction (2 Months)</div>
         </div>
-        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Edit Assumptions &amp; Sources &rarr;</button>
+        <div class="actual-copy">
+          <h2>End-of-Line Packaging Waste Segregation — Chilled RTE &amp; Ambient Food Manufacturing</h2>
+          <p>
+            Delivered with Production and Cleaning teams across chilled ready-to-eat meal lines and ambient lines (sauces, chutneys &amp; marinades).
+            Deploying clearer colour-coded bins, an updated waste procedure, short operator/cleaner toolbox talks, and weekly bin-contamination checks cut packaging sent to general waste by <strong>~18% within two months</strong>, lowered disposal costs, lifted site recycling, and embedded controls into SOPs and routine compliance checks.
+          </p>
+        </div>
+        <div class="doc-links no-print">
+          <a class="btn btn-outline btn-sm" href="https://github.com/Epresh-dotcom/packaging-waste-sustainability-project/blob/main/docs/01-executive-case-study.md" target="_blank" rel="noopener noreferrer">Case Study</a>
+          <a class="btn btn-outline btn-sm" href="https://github.com/Epresh-dotcom/packaging-waste-sustainability-project/blob/main/docs/02-waste-segregation-sop.md" target="_blank" rel="noopener noreferrer">Example SOP</a>
+          <a class="btn btn-outline btn-sm" href="https://github.com/Epresh-dotcom/packaging-waste-sustainability-project/blob/main/docs/03-toolbox-talk-guide.md" target="_blank" rel="noopener noreferrer">Toolbox Talk</a>
+          <a class="btn btn-outline btn-sm" href="https://github.com/Epresh-dotcom/packaging-waste-sustainability-project/raw/main/model/packaging_waste_cost_model.xlsx" target="_blank" rel="noopener noreferrer">Excel Model (.xlsx)</a>
+        </div>
       </div>
 
-      <div class="kpi-split">
-        <div class="kpi-card kpi-card-actual">
-          <div class="kpi-card-head">
-            <span class="tag-actual">Actual Site Outcome</span>
-            <div class="kpi-label">General Waste Reduction</div>
-          </div>
-          <div class="kpi-value positive num" id="kpi-gw-reduction">-18.0%</div>
-          <div class="kpi-sub num" id="kpi-gw-tonnes">Achieved in 2 months &middot; Modelled: -2.52 t/mo (-30.24 t/yr)</div>
+      <!-- DYNAMIC MODELLED ESTIMATES SECTION -->
+      <div class="modelled-section-head">
+        <div class="modelled-section-title">
+          <span class="tag-modelled">Illustrative UK Scenario</span>
+          <span>Modelled Financial, Diversion &amp; Carbon Estimates (Updates Live When Assumptions Change)</span>
         </div>
+        <button class="btn btn-outline btn-sm" id="btn-go-calc" type="button">Adjust Model Inputs &amp; View References &rarr;</button>
+      </div>
 
-        <div class="kpi-grid-4">
-          <div class="kpi-card kpi-card-modelled">
-            <div class="kpi-card-head">
-              <span class="tag-modelled">Modelled Estimate</span>
-              <div class="kpi-label">Annualised Cost Savings</div>
-            </div>
-            <div class="kpi-value positive num" id="kpi-annual-savings">£5,097.60</div>
-            <div class="kpi-sub num" id="kpi-monthly-savings">£424.80 / mo (-17.3% spend) &middot; Modelled</div>
+      <div class="kpi-grid-5">
+        <div class="kpi-card kpi-card-modelled">
+          <div class="kpi-card-head">
+            <span class="tag-modelled">Modelled Estimate</span>
+            <div class="kpi-label">Modelled Waste Reduction</div>
           </div>
-          <div class="kpi-card kpi-card-modelled">
-            <div class="kpi-card-head">
-              <span class="tag-modelled">Modelled Estimate</span>
-              <div class="kpi-label">Packaging Recycling Rate</div>
-            </div>
-            <div class="kpi-value num" id="kpi-recycling-rate">54.1%</div>
-            <div class="kpi-sub num" id="kpi-recycling-delta">Up +10.1 pts from 44.0% modelled baseline</div>
+          <div class="kpi-value positive num" id="kpi-modelled-gw-reduction">-18.0%</div>
+          <div class="kpi-sub num" id="kpi-modelled-gw-tonnes">-2.52 t/mo &middot; -30.24 t/yr diverted</div>
+        </div>
+        <div class="kpi-card kpi-card-modelled">
+          <div class="kpi-card-head">
+            <span class="tag-modelled">Modelled Estimate</span>
+            <div class="kpi-label">Annualised Cost Savings</div>
           </div>
-          <div class="kpi-card kpi-card-modelled">
-            <div class="kpi-card-head">
-              <span class="tag-modelled">Modelled Estimate</span>
-              <div class="kpi-label">Payback &amp; Year-1 ROI</div>
-            </div>
-            <div class="kpi-value num" id="kpi-payback">3.48 mo</div>
-            <div class="kpi-sub num" id="kpi-roi">244.4% Year-1 ROI (£1,480 modelled setup)</div>
+          <div class="kpi-value positive num" id="kpi-annual-savings">£5,097.60</div>
+          <div class="kpi-sub num" id="kpi-monthly-savings">£424.80 / mo (-17.3% spend) &middot; Modelled</div>
+        </div>
+        <div class="kpi-card kpi-card-modelled">
+          <div class="kpi-card-head">
+            <span class="tag-modelled">Modelled Estimate</span>
+            <div class="kpi-label">Packaging Recycling Rate</div>
           </div>
-          <div class="kpi-card kpi-card-modelled">
-            <div class="kpi-card-head">
-              <span class="tag-modelled">Modelled Estimate</span>
-              <div class="kpi-label">Lifecycle Carbon Saved</div>
-            </div>
-            <div class="kpi-value positive num" id="kpi-co2">27.50 tCO₂e</div>
-            <div class="kpi-sub">Modelled annual avoided emissions</div>
+          <div class="kpi-value num" id="kpi-recycling-rate">54.1%</div>
+          <div class="kpi-sub num" id="kpi-recycling-delta">Up +10.1 pts from 44.0% modelled baseline</div>
+        </div>
+        <div class="kpi-card kpi-card-modelled">
+          <div class="kpi-card-head">
+            <span class="tag-modelled">Modelled Estimate</span>
+            <div class="kpi-label">Payback &amp; Year-1 ROI</div>
           </div>
+          <div class="kpi-value num" id="kpi-payback">3.48 mo</div>
+          <div class="kpi-sub num" id="kpi-roi">244.4% Year-1 ROI (£1,480 modelled setup)</div>
+        </div>
+        <div class="kpi-card kpi-card-modelled">
+          <div class="kpi-card-head">
+            <span class="tag-modelled">Modelled Estimate</span>
+            <div class="kpi-label">Lifecycle Carbon Saved</div>
+          </div>
+          <div class="kpi-value positive num" id="kpi-co2">27.50 tCO₂e</div>
+          <div class="kpi-sub">Modelled annual avoided emissions</div>
         </div>
       </div>
 
@@ -327,16 +348,24 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">References for UK Cost Assumptions &amp; Carbon Conversion Factors</h2>
-            <p class="card-subtitle">Authoritative public sources underpinning the editable UK food-manufacturing benchmark defaults</p>
+            <h2 class="card-title">References &amp; Calculation Methodology (Cost Assumptions &amp; Carbon Conversion Factors)</h2>
+            <p class="card-subtitle">Specific publications, release years, and accounting boundaries underpinning all editable UK defaults</p>
           </div>
         </div>
+
+        <div class="methodology-box">
+          <strong>Carbon Calculation Methodology (Consequential Lifecycle vs. Scope 3 Category 5):</strong><br />
+          <code>Modelled Annual CO₂e Saved = &Sigma; (Annual Tonnes Diverted<sub>stream</sub> &times; Net Avoided Emission Factor<sub>stream</sub>)</code><br />
+          Default editable factors (<strong>0.85 tCO₂e/t</strong> clean cardboard, <strong>1.10 tCO₂e/t</strong> clean LDPE film, <strong>0.80 tCO₂e/t</strong> clean paperboard) represent conservative <strong>full lifecycle avoided emissions</strong> (avoided residual disposal + displacement of virgin fibre/polymer production minus recycling sorting/transport), giving <code>(14.40 &times; 0.85) + (8.64 &times; 1.10) + (7.20 &times; 0.80) = 27.50 tCO₂e/yr</code>.
+          For strict <strong>GHG Protocol Scope 3 Category 5 (Waste Generated in Operations)</strong> disclosures excluding upstream virgin material displacement, replace the three factors above with the exact <strong>DESNZ/DEFRA 2024/2025</strong> direct treatment delta (<code>Baseline Disposal Factor &minus; Closed-Loop Recycling Factor</code>) for your site's confirmed route (Energy-from-Waste vs. landfill).
+        </div>
+
         <ul class="ref-list">
-          <li><strong>UK Landfill Tax Floor (General Waste £175/t assumption):</strong> HM Revenue &amp; Customs (HMRC), <a href="https://www.gov.uk/guidance/landfill-tax-rates" target="_blank" rel="noopener noreferrer">UK Landfill Tax Rates</a> (£103.70/t in 2024/25; £126.15/t from April 2025) combined with commercial skip/compactor haulage and gate fees.</li>
-          <li><strong>UK Commercial Gate Fee Benchmarks:</strong> WRAP, <a href="https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report" target="_blank" rel="noopener noreferrer">Comparing the Cost of Alternative Waste Treatment Options (UK Gate Fees Report)</a> — annual median gate fees for Energy-from-Waste (EfW), landfill, and MRFs.</li>
-          <li><strong>Recycling Rebate &amp; Collection Rates (Cardboard -£20/t, LDPE Film £35/t, Paperboard £25/t):</strong> Letsrecycle.com, <a href="https://www.letsrecycle.com/prices/" target="_blank" rel="noopener noreferrer">UK Recovered Paper &amp; Plastics Price Guides</a> — conservative commercial benchmarks for baled OCC, mixed board, and clean LDPE film.</li>
-          <li><strong>Carbon Conversion Factors:</strong> UK Department for Energy Security and Net Zero (DESNZ) &amp; DEFRA, <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener noreferrer">UK Government GHG Conversion Factors for Company Reporting</a> (Waste Disposal tables).</li>
-          <li><strong>Lifecycle vs. Scope 3 Boundary Note:</strong> Default editable factors (0.85 tCO₂e/t cardboard, 1.10 tCO₂e/t LDPE film, 0.80 tCO₂e/t paperboard) reflect illustrative <em>full lifecycle avoided emissions</em> (disposal avoidance + virgin material displacement per <a href="https://wrap.ngo" target="_blank" rel="noopener noreferrer">WRAP</a> guidance). Under strict GHG Protocol Scope 3 Category 5 (disposal-only DESNZ/DEFRA factors), direct treatment savings are lower (~0.02–0.50 tCO₂e/t depending on EfW vs. landfill baseline) — edit the factors above to match your reporting boundary.</li>
+          <li><strong>Carbon — UK Direct Waste-Treatment Factors:</strong> UK Department for Energy Security and Net Zero (DESNZ) &amp; DEFRA, <em>Greenhouse gas reporting: conversion factors 2024</em> (published June 2024; updated annually including 2025 release), <em>Waste disposal</em> tab (closed-loop recycling, combustion/EfW, and landfill treatment factors). <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener noreferrer">gov.uk/government/collections/government-conversion-factors-for-company-reporting</a></li>
+          <li><strong>Carbon — Consequential Lifecycle Avoided-Emissions Methodology:</strong> US Environmental Protection Agency (EPA), <em>Waste Reduction Model (WARM) v16</em> (December 2023; corrugated containers, paperboard &amp; LDPE lifecycle factors) and WRAP (UK), <em>Carbon WARM / Resource Efficiency &amp; Material Lifecycle Guidance</em> (2023–2024). <a href="https://www.epa.gov/warm" target="_blank" rel="noopener noreferrer">epa.gov/warm</a> &middot; <a href="https://wrap.ngo" target="_blank" rel="noopener noreferrer">wrap.ngo</a></li>
+          <li><strong>Cost — UK Statutory Landfill Tax Floor (General Waste £175/t modelled):</strong> HM Revenue &amp; Customs (HMRC), <em>Landfill Tax rates</em> (2024–2025 statutory rates: £103.70/t from 1 April 2024; £126.15/t from 1 April 2025), combined with commercial compactor/skip haulage and gate fees. <a href="https://www.gov.uk/guidance/landfill-tax-rates" target="_blank" rel="noopener noreferrer">gov.uk/guidance/landfill-tax-rates</a></li>
+          <li><strong>Cost — UK Commercial Treatment Gate Fees:</strong> WRAP, <em>Comparing the Cost of Alternative Waste Treatment Options: Gate Fees Report 2022/23</em> (published 2023) — UK median commercial gate fees for Energy-from-Waste (EfW), landfill (gate fee + Landfill Tax), and Materials Recovery Facilities (MRFs). <a href="https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report" target="_blank" rel="noopener noreferrer">wrap.ngo Gate Fees Report</a></li>
+          <li><strong>Cost — UK Recycling Rebates &amp; Segregated Collection (Cardboard -£20/t, LDPE Film £35/t, Paperboard £25/t):</strong> Letsrecycle.com, <em>UK Recovered Paper &amp; Plastics Monthly Price Guides</em> (2024–2025) — conservative commercial pricing benchmarks for baled Old Corrugated Cardboard (OCC), mixed board, and clean LDPE film (98/2 &amp; 90/10 grades). <a href="https://www.letsrecycle.com/prices/" target="_blank" rel="noopener noreferrer">letsrecycle.com/prices</a></li>
         </ul>
       </div>
     </section>

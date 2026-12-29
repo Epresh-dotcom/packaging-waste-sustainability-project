@@ -125,6 +125,9 @@ The following outcomes reflect the **actual delivered results** of the project:
 
 ### 6.4 Modelled Lifecycle Carbon Impact *(Modelled Estimates)*
 
+**Calculation Formula:**  
+`Modelled Annual CO₂e Saved = Σ (Annual Tonnes Diverted_stream × Net Avoided Emission Factor_stream)`
+
 | Diverted Material | Modelled Annual Tonnage | Editable Lifecycle Factor (tCO₂e/t) | Modelled Annual CO₂e Saved |
 | --- | ---: | ---: | ---: |
 | Clean Cardboard | 14.40 t/yr | 0.85 | 12.24 tCO₂e/yr |
@@ -132,17 +135,20 @@ The following outcomes reflect the **actual delivered results** of the project:
 | Clean Paperboard | 7.20 t/yr | 0.80 | 5.76 tCO₂e/yr |
 | **Total Modelled Lifecycle Carbon Savings** | **30.24 t/yr** | — | **27.50 tCO₂e / year** *(Modelled Estimate)* |
 
-> *Methodological Boundary Note:* The default factors above illustrate **full lifecycle avoided emissions** (avoided disposal plus displaced virgin material production). Under strict **GHG Protocol Scope 3 Category 5** (*Waste Generated in Operations*) reporting using DESNZ/DEFRA disposal-only factors, direct treatment-stage savings are lower (~0.02–0.50 tCO₂e/t depending on whether baseline general waste goes to Energy-from-Waste or landfill). Factors can be edited in both the Excel workbook and web tracker.
+> **Calculation Methodology & Reporting Boundary:**  
+> - **Consequential Lifecycle Basis (Default Model Boundary):** Net lifecycle savings per tonne equal `(Baseline Residual Disposal Emissions − Recycling Collection/Sorting Emissions) + Displaced Virgin Production Credit`. The conservative editable defaults (`0.85 tCO₂e/t` cardboard, `1.10 tCO₂e/t` LDPE film, `0.80 tCO₂e/t` paperboard) sit at the lower bound of consequential lifecycle factors in **US EPA WARM v16 (December 2023)** and **WRAP (UK) Carbon WARM / Material Lifecycle Guidance (2023–2024)**, giving `(14.40 × 0.85) + (8.64 × 1.10) + (7.20 × 0.80) = 27.504 tCO₂e/yr`.  
+> - **Strict GHG Protocol Scope 3 Category 5 Basis (Direct Disposal-Only Boundary):** Using **UK DESNZ & DEFRA, *Greenhouse gas reporting: conversion factors 2024* (published June 2024; updated in *2025*), *Waste disposal* tab**, upstream virgin material displacement credits are excluded: closed-loop recycling carries ~21.3 kgCO₂e/t transport/sorting emissions, and net direct savings equal `Baseline Disposal Factor − Closed-Loop Recycling Factor` (~0.00–0.02 tCO₂e/t for EfW-diverted fibre; up to ~1.0 tCO₂e/t for landfill-diverted fibre). Users can overwrite the three blue factor cells in the Excel model or web tracker to switch between consequential lifecycle and strict Scope 3 Category 5 accounting.
 
 ---
 
 ## 7. References & Benchmark Sources
 
-1. **HM Revenue & Customs (HMRC) — UK Landfill Tax Rates:** Official UK standard Landfill Tax schedule (£103.70/t from April 2024; £126.15/t from April 2025), forming the statutory floor for commercial residual/general waste disposal pricing. Available at: [https://www.gov.uk/guidance/landfill-tax-rates](https://www.gov.uk/guidance/landfill-tax-rates)
-2. **WRAP — Comparing the Cost of Alternative Waste Treatment Options (UK Gate Fees Report):** Annual UK market survey of Energy-from-Waste (EfW), landfill (gate fee + Landfill Tax), and Materials Recovery Facility (MRF) commercial gate fees. Available at: [https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report](https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report)
-3. **Letsrecycle.com — UK Recovered Paper & Plastics Price Guides:** Indicative UK commercial market price ranges for baled Old Corrugated Cardboard (OCC), mixed paperboard, and clean LDPE plastic film (98/2 and 90/10 grades). Available at: [https://www.letsrecycle.com/prices/](https://www.letsrecycle.com/prices/)
-4. **UK Department for Energy Security and Net Zero (DESNZ) & DEFRA — UK Government GHG Conversion Factors for Company Reporting:** Official UK greenhouse gas conversion factors for waste management routes (closed-loop/open-loop recycling, combustion/EfW, and landfill). Available at: [https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting](https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting)
-5. **WRAP — Resource Efficiency & Lifecycle Emissions Guidance:** Methodological guidance for assessing material diversion and lifecycle carbon avoidance across UK food and drink packaging streams. Available at: [https://wrap.ngo](https://wrap.ngo)
+1. **UK Department for Energy Security and Net Zero (DESNZ) & DEFRA — *Greenhouse gas reporting: conversion factors 2024* (published June 2024; updated annually including the *2025* release), *Waste disposal* tab:** Official UK GHG conversion factors for closed-loop/open-loop recycling, Energy-from-Waste (combustion), and landfill disposal under GHG Protocol Scope 3 Category 5 methodology. Available at: [https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting](https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting)
+2. **US Environmental Protection Agency (EPA) — *Waste Reduction Model (WARM) v16* (December 2023):** Consequential lifecycle GHG emission factors for corrugated containers, boxboard/paperboard, and LDPE plastic film (incorporating avoided disposal and virgin material displacement). Available at: [https://www.epa.gov/warm](https://www.epa.gov/warm)
+3. **WRAP (UK) — *Carbon WARM / Resource Efficiency & Material Lifecycle Guidance* (2023–2024):** UK lifecycle avoided-emissions guidance for food and drink packaging diversion. Available at: [https://wrap.ngo](https://wrap.ngo)
+4. **HM Revenue & Customs (HMRC) — *Landfill Tax rates* (2024–2025):** Statutory UK standard Landfill Tax schedule (**£103.70/t** from 1 April 2024; **£126.15/t** from 1 April 2025), forming the tax floor for commercial general waste disposal pricing. Available at: [https://www.gov.uk/guidance/landfill-tax-rates](https://www.gov.uk/guidance/landfill-tax-rates)
+5. **WRAP — *Comparing the Cost of Alternative Waste Treatment Options: Gate Fees Report 2022/23* (published 2023):** UK commercial gate fee survey covering Energy-from-Waste (EfW), landfill (gate fee + Landfill Tax), and Materials Recovery Facility (MRF) medians. Available at: [https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report](https://wrap.ngo/resources/report/comparing-cost-alternative-waste-treatment-options-gate-fees-report)
+6. **Letsrecycle.com — *UK Recovered Paper & Plastics Monthly Price Guides* (2024–2025):** Indicative UK commercial market pricing benchmarks for baled Old Corrugated Cardboard (OCC), mixed paperboard, and clean LDPE plastic film (98/2 and 90/10 grades). Available at: [https://www.letsrecycle.com/prices/](https://www.letsrecycle.com/prices/)
 
 ---
 

@@ -172,8 +172,10 @@
   function renderDashboard() {
     const r = computeMetrics(model);
 
-    document.getElementById("kpi-gw-reduction").textContent = "-" + fmtNum(r.gw_reduction_pct, 1) + "%";
-    document.getElementById("kpi-gw-tonnes").textContent = "Achieved in 2 months · Modelled: -" + fmtNum(r.div_total, 2) + " t/mo (-" + fmtNum(r.div_total * 12, 2) + " t/yr)";
+    // Note: Actual Site Outcome (~18% in 2 months) is intentionally static in the DOM and NEVER modified here.
+    // All elements below represent dynamic MODELLED ESTIMATES responding to user assumptions.
+    document.getElementById("kpi-modelled-gw-reduction").textContent = "-" + fmtNum(r.gw_reduction_pct, 1) + "%";
+    document.getElementById("kpi-modelled-gw-tonnes").textContent = "-" + fmtNum(r.div_total, 2) + " t/mo · -" + fmtNum(r.div_total * 12, 2) + " t/yr diverted";
     document.getElementById("kpi-annual-savings").textContent = fmtCurrency(r.savings_yr, 2);
     document.getElementById("kpi-monthly-savings").textContent = fmtCurrency(r.savings_mo, 2) + " / mo (-" + fmtNum(r.spend_cut_pct, 1) + "% spend) · Modelled";
     document.getElementById("kpi-recycling-rate").textContent = fmtNum(r.post_recycle_rate, 1) + "%";
@@ -566,18 +568,19 @@
       const r = computeMetrics(model);
       const rows = [
         ["Category", "Metric", "Value", "Basis / Notes"],
-        ["ACTUAL OUTCOME", "General Waste Packaging Reduction (%)", fmtNum(r.gw_reduction_pct, 1) + "%", "Documented site outcome within 2 months"],
+        ["ACTUAL OUTCOME (FIXED)", "General Waste Packaging Reduction (%)", "~18%", "Documented actual site outcome within 2 months (fixed)"],
+        ["MODELLED ESTIMATE", "Modelled General Waste Reduction (%)", "-" + fmtNum(r.gw_reduction_pct, 1) + "%", "Dynamic scenario output from editable inputs"],
         ["MODELLED ESTIMATE", "General Waste Diverted (t/month)", fmtNum(r.div_total, 2), "Illustrative UK site profile (Chilled RTE + Ambient)"],
         ["MODELLED ESTIMATE", "General Waste Diverted (t/year)", fmtNum(r.div_total * 12, 2), "Modelled annualised diversion"],
         ["MODELLED ESTIMATE", "Baseline Packaging Recycling Rate (%)", fmtNum(r.base_recycle_rate, 1) + "%", "Illustrative baseline"],
         ["MODELLED ESTIMATE", "Post-Implementation Recycling Rate (%)", fmtNum(r.post_recycle_rate, 1) + "%", "Illustrative Month 2+"],
-        ["MODELLED ESTIMATE", "Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "UK benchmark gate fees (HMRC/WRAP/Letsrecycle)"],
+        ["MODELLED ESTIMATE", "Monthly Net Cost Savings (GBP)", fmtNum(r.savings_mo, 2), "UK benchmark gate fees (HMRC 2024-25 / WRAP 2022-23 / Letsrecycle)"],
         ["MODELLED ESTIMATE", "Annualised Net Cost Savings (GBP)", fmtNum(r.savings_yr, 2), "Modelled estimate — editable UK rates"],
         ["MODELLED ESTIMATE", "One-Off Setup Capex (GBP)", fmtNum(r.total_capex, 2), "Modelled bins, signage, liners, briefing time"],
         ["MODELLED ESTIMATE", "Simple Payback Period (months)", Number.isFinite(r.payback_mo) ? fmtNum(r.payback_mo, 2) : "N/A", "Modelled estimate (Capex / monthly savings)"],
         ["MODELLED ESTIMATE", "Year-1 Net Benefit (GBP)", fmtNum(r.yr1_net, 2), fmtNum(r.yr1_roi_pct, 1) + "% modelled Year-1 ROI"],
         ["MODELLED ESTIMATE", "3-Year Cumulative Net Benefit (GBP)", fmtNum(r.savings_yr * 3 - r.total_capex, 2), "Modelled 3-year net benefit"],
-        ["MODELLED ESTIMATE", "Lifecycle Carbon Saved (tCO2e/year)", fmtNum(r.co2_yr, 2), "Modelled estimate (DESNZ/DEFRA & WRAP lifecycle basis)"]
+        ["MODELLED ESTIMATE", "Lifecycle Carbon Saved (tCO2e/year)", fmtNum(r.co2_yr, 2), "Modelled lifecycle estimate (US EPA WARM v16 Dec 2023 / WRAP / DESNZ-DEFRA 2024-25)"]
       ];
       const csv = rows.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
       downloadCsv("packaging_waste_sustainability_summary.csv", csv);
